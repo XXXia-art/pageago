@@ -73,13 +73,13 @@ html[data-appearance-theme] {
   }
   & :is(.inspector header, .detail-url, .detail-heading, .detail-session, .no-items,
     .icon-button, .overflow-time, .dialog-copy, .setting-row small, .modal-note,
-    .setup-steps, .setup-path, .date-control input, #record-status, .tooltip,
+    .setup-steps, .setup-path, #record-status, .tooltip,
     .heatmap-tooltip, .visit-direction, .visit-neighbor time, #return-original-view,
     .calendar-weekdays, .calendar-step, .calendar-footer button, .calendar-day.outside-month) {
     color: var(--muted);
   }
   & :is(.detail-metric, .detail-session-row, .setting-row, .calendar-footer,
-    .setup-path, .date-control input) { border-color: var(--line); }
+    .setup-path) { border-color: var(--line); }
   & :is(.overflow-item, .visit-neighbor, .tooltip strong, .heatmap-tooltip strong) { color: var(--ink); }
   & :is(.detail-delete-error, .button.danger) { color: var(--appearance-danger); }
   & :is(.button.primary, .calendar-day.is-selected) {

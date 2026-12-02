@@ -80,7 +80,7 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const today=()=>key(new Date());
   const isDemo=()=>mode==='demo'||data.source==='synthetic-demo';
-  const sourceLabel=()=>({live:'本机记录',import:'导入文件',demo:'示例数据'})[mode];
+  const sourceLabel=()=>({live:'本机记录',import:'导入文件',demo:'离线预览'})[mode];
   function latestActivityDate(value,now){
     let latestEnd=-Infinity;
     for(const session of value.sessions){
@@ -836,7 +836,7 @@
     if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(+localDate(value))||key(localDate(value))!==value)return;
     dateControl?.close();pageHighlight?.clear();
     if (date && value !== date) dial.feedback('date');
-    const apply=()=>{resetNavigation();date=value;closeDetail();render({followStatsDate:true});if($('#date-input'))updateDateControls();};
+    const apply=()=>{resetNavigation();date=value;closeDetail();render({followStatsDate:true});};
     if(dateMotion)dateMotion.change({fromDate:date,toDate:value},apply);else apply();
     if(typeof afterChange==='function')queueMicrotask(()=>{if(date===value)afterChange();});
   }
@@ -857,6 +857,7 @@
     return names[status]||(liveRecorder.recording?'等待网页活动':'记录已暂停');
   }
   function renderStatus(){
+    if($('#settings-dialog').open && $('#export-form'))updateExportForm();
     const status=$('#record-status');
     if(status){
       const text=recorderStatusText();
@@ -1221,12 +1222,10 @@
     };
   }
   function settingsRow(c,title,caption,label,fn,id,danger=false){const row=el('div','setting-row'),text=el('div');text.append(el('strong','',title));if(caption)text.append(el('small','',caption));const b=el('button','button'+(danger?' danger':''),label);if(id)b.id=id;b.onclick=fn;row.append(text,b);c.append(row);return b;}
-  function updateDateControls(){if(!$('#date-input'))return;$('#date-input').value=date;$('#next-day').disabled=date>=today();}
   function showSettings(){
     if(dateControl?.isOpen())dateControl.close();
     pageHighlight?.clear();
-    $('#tooltip').hidden=true;const c=dialog('设置'),controls=el('div','date-control');
-    const prev=el('button','icon-button'),next=el('button','icon-button'),input=el('input');prev.id='prev-day';next.id='next-day';input.id='date-input';input.type='date';input.max=today();input.setAttribute('aria-label','选择日期');prev.setAttribute('aria-label','前一天');next.setAttribute('aria-label','后一天');prev.append(icon('back'));next.append(icon('next'));prev.onclick=()=>setDate(shift(date,-1));next.onclick=()=>setDate(shift(date,1));input.onchange=e=>setDate(e.target.value);controls.append(prev,input,next);c.append(controls);
+    $('#tooltip').hidden=true;const c=dialog('设置');
     const recordButton=settingsRow(c,'网页记录',recorderStatusText(),'开始记录',toggleRecording,'record-button');
     const recordStatus=recordButton.parentElement.querySelector('small');
     recordStatus.id='record-status';
@@ -1234,26 +1233,11 @@
     recordButton.setAttribute('aria-describedby',recordStatus.id);
     const soundButton=settingsRow(c,'刻度音效','','',()=>{dial.setEnabled(!dial.enabled);if(dial.enabled)dial.unlock();syncSound();},'sound-button');
     function syncSound(){soundButton.textContent=dial.enabled?'开启':'静音';soundButton.setAttribute('aria-pressed',dial.enabled);}syncSound();
-    const exportButton=settingsRow(c,'导出',`${sourceLabel()} · 全部日期 · 含完整网址（含参数）和标题`,'导出 JSON',exportData,'export-button');
-    const exportScope=exportButton.parentElement.querySelector('small');
-    exportScope.id='export-scope';
-    exportButton.setAttribute('aria-describedby',exportScope.id);
+    settingsRow(c,'导出','','选择日期',showExport,'export-button');
     settingsRow(c,'导入','只在当前页面查看','选择文件',()=>$('#import-input').click(),'import-button');
     if(isExtension&&mode!=='live')settingsRow(c,'本机记录','','返回',returnToLive,'return-live');
-    settingsRow(c,'计时方式','','了解',showInfo,'measurement-info');
     if(canDeleteRecords())settingsRow(c,'清空本机记录','同时暂停采集','清空',confirmClear,'clear-data',true);
-    else if(!isExtension)settingsRow(c,'示例数据','','恢复示例',()=>{
-      ++sourceRequest;
-      showSource('demo',validate(window.TRACE_DEMO));
-      $('#settings-dialog').close();
-    },'restore-demo');
-    updateDateControls();renderStatus();
-  }
-  function showInfo(){const c=dialog('关于计时');
-    if(data.source==='activitywatch-foreground'){
-      c.append(el('p','dialog-copy','来自本机 ActivityWatch。网页记录与 Edge 前台窗口、非空闲区间取交集后显示；未被采集的时间保持空白。'),el('p','dialog-copy','这份记录反映采集器覆盖到的前台活动，不代表完整浏览历史，也不代表阅读、专注或学习时长。'),el('p','modal-note','本地导入文件；不上传网址、标题或活动记录。'));return;
-    }
-    c.append(el('p','dialog-copy','色块表示浏览器前台活动的估计区间。网页切换、窗口失去焦点或系统空闲会结束一段；未记录的时间保持空白。'),el('p','dialog-copy','系统空闲阈值为 60 秒，每约 30 秒保存一次。短暂离开、浏览器休眠或异常关闭可能造成误差；这些时间不代表阅读、专注或学习时长。'),el('p','modal-note','只记录网址、标题与活动时间。不会读取网页正文、Cookie、密码或历史记录，也不会上传数据。'));
+    renderStatus();
   }
   function showSetup(){const c=dialog('连接记录器');c.append(el('p','dialog-copy','普通网页无法记录其他标签页。安装配套扩展后，即可在本机开始记录。'));const steps=el('ol','setup-steps');for(const text of ['打开 Edge 扩展管理，开启开发人员模式。','选择“加载解压缩的扩展”，选择 extension 文件夹。','点击工具栏的 PageAgo，在设置中开始记录。'])steps.append(el('li','',text));c.append(steps,el('p','setup-path','prototypes / trace-next / extension'),el('p','modal-note','Chrome 同样支持。安装默认暂停；无痕窗口不采集。'));}
   function confirmClear(){
@@ -1280,7 +1264,76 @@
     };
     actions.append(cancel,clear);c.append(actions);
   }
-  function exportData(){const payload={schema:'trace.v1',exportedAt:new Date().toISOString(),source:isDemo()?'synthetic-demo':mode==='live'?'trace-recorder':data.source||'imported',sessions:data.sessions};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),link=el('a');link.href=URL.createObjectURL(blob);link.download=`pageago-${date}${isDemo()?'-demo':''}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);toast('已导出全部记录。');}
+  function showExport(){
+    const content=dialog('导出记录');
+    content.append($('#export-template').content.cloneNode(true));
+    const form=$('#export-form'),start=$('#export-start'),end=$('#export-end');
+    const single=$('#export-day'),multiple=$('#export-range');
+    start.value=date || today();
+    const setRange=range=>{
+      single.classList.toggle('active',!range);
+      multiple.classList.toggle('active',range);
+      single.setAttribute('aria-pressed',String(!range));
+      multiple.setAttribute('aria-pressed',String(range));
+      end.disabled=!range;
+      $('#export-end-field').hidden=!range;
+      $('#export-start-label').textContent=range?'开始日期':'日期';
+      if(range && !end.value)end.value=start.value;
+      updateExportForm();
+    };
+    single.onclick=()=>setRange(false);
+    multiple.onclick=()=>setRange(true);
+    form.oninput=form.onchange=updateExportForm;
+    form.onsubmit=event=>{event.preventDefault();exportDates();};
+    $('#export-back').onclick=()=>{showSettings();$('#export-button').focus({preventScroll:true});};
+    updateExportForm();
+  }
+  function selectedExportDates(){
+    const first=$('#export-start').value,end=$('#export-end');
+    const last=end.disabled?first:end.value;
+    if(!first||!last)return {error:'请选择完整日期。'};
+    const from=dayBounds(first)[0],until=dayBounds(last)[1];
+    if(!Number.isFinite(from)||!Number.isFinite(until))return {error:'请选择有效日期。'};
+    if(until<=from)return {error:'结束日期不能早于开始日期。'};
+    return {first,last,from,until};
+  }
+  function inExportRange(session,range){
+    return Date.parse(session.end)>range.from && Date.parse(session.start)<range.until;
+  }
+  function updateExportForm(){
+    const range=selectedExportDates();
+    let count=0;
+    if(!range.error){
+      for(const session of data.sessions){
+        if(inExportRange(session,range))count++;
+      }
+    }
+    $('#export-confirm').disabled=!count;
+    const message=range.error || (count?`将导出 ${count} 段记录`:'所选日期没有记录。');
+    const status=$('#export-status');
+    if(status.textContent!==message)status.textContent=message;
+    $('#export-scope').textContent=`${sourceLabel()} · 含完整网址（含参数）和标题`;
+  }
+  function exportDates(){
+    const range=selectedExportDates();
+    if(range.error)return;
+    const sessions=data.sessions.filter(session=>inExportRange(session,range)).map(session=>({
+      ...session,
+      start:new Date(Math.max(Date.parse(session.start),range.from)).toISOString(),
+      end:new Date(Math.min(Date.parse(session.end),range.until)).toISOString(),
+    }));
+    if(!sessions.length){updateExportForm();return;}
+    const source=isDemo()?'synthetic-demo':mode==='live'?'trace-recorder':typeof data.source==='string'?data.source:'imported';
+    const payload={schema:'trace.v1',exportedAt:new Date().toISOString(),source,sessions};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));
+    const link=el('a'),period=range.first===range.last?range.first:`${range.first}_${range.last}`;
+    link.href=url;
+    link.download=`pageago-${period}${isDemo()?'-demo':''}.json`;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    $('#settings-dialog').close();
+    toast(`已导出 ${sessions.length} 段记录。`);
+  }
   async function send(message){const result=await chrome.runtime.sendMessage(message);if(result?.error&&message.type!=='trace:get')throw Error(result.error,{cause:result});return result;}
   let refreshing=false,mutatingRecords=false,liveRevision=0;
   function showSource(nextMode,next){
@@ -1305,7 +1358,7 @@
       ++liveRevision;
       mode='live';
       applyLiveResult(result,true);
-      if(button.isConnected)$('#settings-dialog').close();
+      if(button.isConnected||$('#export-form'))$('#settings-dialog').close();
       if(result.error)toast(result.error);
     }catch(e){
       if(request===sourceRequest)toast('无法读取本机记录：'+e.message);

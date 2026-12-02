@@ -76,10 +76,11 @@ try{
   await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',...statusPoint,button:'left',clickCount:2});
   assert.equal(await ev('getSelection().toString()'),'','double-clicking the recording status cannot select its text');
   assert.equal(await ev('getComputedStyle(document.getElementById("record-status")).cursor'),'default');
-  assert.equal(await ev('getComputedStyle(document.getElementById("date-input")).userSelect'),'text');
-  await click('#measurement-info');
-  assert.equal(await ev('document.activeElement.id'),'dialog-title');
+  await click('#export-button');
+  assert.equal(await ev('getComputedStyle(document.getElementById("export-start")).userSelect'),'text');
+  await ev('document.getElementById("dialog-title").focus()');
   assert.equal(await ev('getComputedStyle(document.activeElement).outlineStyle'),'none');
+  await click('#export-back');
   await closeSettings();
   assert.equal(await ev('document.activeElement.id'),'settings-button','closing settings returns focus to the corner control');
   assert.equal(await ev('document.querySelectorAll("#scene .lane").length'),initial.pages);
@@ -101,16 +102,52 @@ try{
     await ev(`(()=>{const n=[...document.querySelectorAll('.event-tag')].find(n=>n.dataset.url===${JSON.stringify(tag.url)});n.focus();n.click();})()`);assert.equal((await snapshot()).drawer,1);assert.equal(await ev('document.querySelector(".detail-url").href'),tag.url);assert.ok((await ev('document.querySelector(".detail-title").textContent')).length);await click('#close-inspector');assert.equal((await snapshot()).drawer,0);assert.equal(await ev('document.activeElement.classList.contains("event-tag")'),true,'inspector restores page icon focus');
   }
   await mainAxisOnly('reduced-motion details');await exactIntervals(demoSessions,'after page details');checks.push('page icons retain full detail access and focus restoration; reduced-motion inspector transitions are instant');
-  await settings();for(const id of ['record-button','date-input','prev-day','next-day','export-button','import-button'])assert.equal(await ev(`document.querySelector('#settings-dialog').contains(document.getElementById(${JSON.stringify(id)}))`),true,id+' belongs to settings');
+  await settings();
+  for(const id of ['record-button','sound-button','export-button','import-button'])assert.equal(await ev(`document.querySelector('#settings-dialog').contains(document.getElementById(${JSON.stringify(id)}))`),true,id+' belongs to settings');
+  assert.equal(await ev('document.querySelector("#settings-dialog input[type=date], #measurement-info, #restore-demo")'),null);
   assert.equal(await ev('!!document.querySelector("#hours-day,#hours-full")'),false,'the obsolete partial-day range switch is removed');await fullDay('settings overview');
-  const original=(await snapshot()).date;await click('#prev-day');assert.notEqual((await snapshot()).date,original);await fullDay('previous demo date');await click('#next-day');assert.equal((await snapshot()).date,original);await fullDay('returned demo date');
-  await click('#record-button');assert.equal(await ev('document.querySelector("#settings-dialog").open'),true);assert.ok(await ev('document.querySelector("#dialog-content").textContent.includes("开发人员模式")'));await closeSettings();checks.push('secondary controls and date navigation retain a uniform 00:00–24:00 overview without an obsolete range switch');
+  const original=(await snapshot()).date;await closeSettings();
+  await click('#date-previous');assert.notEqual((await snapshot()).date,original);await fullDay('previous demo date');
+  await click('#date-next');assert.equal((await snapshot()).date,original);await fullDay('returned demo date');
+  await settings();await click('#record-button');assert.equal(await ev('document.querySelector("#settings-dialog").open'),true);assert.ok(await ev('document.querySelector("#dialog-content").textContent.includes("开发人员模式")'));await closeSettings();checks.push('the date dock navigates the full-day timeline independently of product settings');
   const fixture={schema:'trace.v1',sessions:[{id:'a',url:'https://example.com/a',title:'<img src=x onerror=alert(1)>',start:'2026-11-06T01:00:00Z',end:'2026-11-06T01:30:00Z'},{id:'b',url:'https://example.com/b',title:'Overlap',start:'2026-11-06T01:20:00Z',end:'2026-11-06T02:00:00Z'},{id:'c',url:'https://example.com/c',title:'Past midnight',start:'2026-11-05T15:30:00Z',end:'2026-11-05T16:30:00Z'}]};
   await importData(fixture,'fixture');assert.equal((await snapshot()).mode,'import');assert.equal((await snapshot()).activeMs,5400000);assert.deepEqual((await snapshot()).range,[0,1440]);assert.equal((await snapshot()).date,'2026-11-06');
-  await fullDay('import containing midnight activity');await settings();assert.equal((await snapshot()).activeMs,5400000,'midnight activity remains included without a range switch');
-  await ev('document.querySelector("#date-input").value="2026-11-05";document.querySelector("#date-input").dispatchEvent(new Event("change",{bubbles:true}))');assert.equal((await snapshot()).activeMs,1800000);await fullDay('previous imported date');await click('#prev-day');assert.equal((await snapshot()).segments,0);await fullDay('empty imported date');await click('#next-day');await click('#next-day');assert.equal((await snapshot()).activeMs,5400000);await fullDay('returned imported date');await closeSettings();assert.equal(await ev('document.querySelectorAll("img[src=x]").length'),0);checks.push('local dates, midnight clipping, union duration and safe imported titles');
+  await fullDay('import containing midnight activity');assert.equal((await snapshot()).activeMs,5400000,'midnight activity remains included without a range switch');
+  await click('#date-trigger');await click('#date-popover [data-date="2026-11-05"]');
+  assert.equal((await snapshot()).activeMs,1800000);await fullDay('previous imported date');await click('#date-previous');assert.equal((await snapshot()).segments,0);await fullDay('empty imported date');await click('#date-next');await click('#date-next');assert.equal((await snapshot()).activeMs,5400000);await fullDay('returned imported date');assert.equal(await ev('document.querySelectorAll("img[src=x]").length'),0);checks.push('local dates, midnight clipping, union duration and safe imported titles');
   await importData({...fixture,source:'synthetic-demo'},'demo-import');assert.equal((await snapshot()).mode,'import');await exactIntervals(fixture.sessions,'imported main axis');await click('.event-tag:not([hidden])');assert.equal((await snapshot()).drawer,1);await click('#close-inspector');
-  const downloads=path.join(qa,'downloads');fs.mkdirSync(downloads);await cmd('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});await settings();await click('#export-button');await until(()=>fs.readdirSync(downloads).some(f=>f.endsWith('.json')),5000,'JSON export');const exported=JSON.parse(fs.readFileSync(path.join(downloads,fs.readdirSync(downloads).find(f=>f.endsWith('.json'))),'utf8'));assert.equal(exported.source,'synthetic-demo');assert.equal(exported.sessions.length,3);await closeSettings();checks.push('export retains synthetic provenance');
+  const downloads=path.join(qa,'downloads');fs.mkdirSync(downloads);
+  await cmd('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});
+  const confirmDownload=async()=>{
+    const before=new Set(fs.readdirSync(downloads));
+    await click('#export-confirm');
+    let filename;
+    await until(()=>{filename=fs.readdirSync(downloads).find(f=>f.endsWith('.json')&&!before.has(f));return !!filename;},5000,'JSON download');
+    assert.equal(await ev('document.getElementById("settings-dialog").open'),false);
+    return JSON.parse(fs.readFileSync(path.join(downloads,filename),'utf8'));
+  };
+  await settings();await click('#export-button');
+  assert.equal(await ev('document.querySelector("#export-start").value'),'2026-11-06');
+  assert.deepEqual(fs.readdirSync(downloads),[]);
+  const singleDay=await confirmDownload();
+  assert.equal(singleDay.source,'synthetic-demo');assert.equal(singleDay.sessions.length,3);
+  assert.equal(Date.parse(singleDay.sessions.find(s=>s.url==='https://example.com/c').start),Date.parse('2026-11-06T00:00:00+08:00'));
+  await settings();await click('#export-button');await click('#export-range');
+  await ev(`(() => {
+    const start=document.getElementById('export-start'),end=document.getElementById('export-end');
+    for(const [input,date] of [[start,'2026-11-05'],[end,'2026-11-06']]){
+      input.value=date;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  })()`);
+  const multiDay=await confirmDownload();
+  assert.equal(multiDay.source,'synthetic-demo');assert.equal(multiDay.sessions.length,3);
+  const crossing=multiDay.sessions.find(s=>s.url==='https://example.com/c');
+  assert.equal(Date.parse(crossing.start),Date.parse(fixture.sessions[2].start));
+  assert.equal(Date.parse(crossing.end),Date.parse(fixture.sessions[2].end));
+  assert.equal((await snapshot()).date,'2026-11-06');
+  checks.push('single-day and inclusive date-range downloads preserve provenance, respect local midnight, and leave the timeline on its selected day');
   for(const [name,value] of [['bad-schema',{schema:'invalid',sessions:[]}],['bad-json','{not json']]){await importData(value,name);assert.equal((await snapshot()).allSessions,3);assert.ok(await ev('document.querySelector("#toast").textContent.includes("无法打开")'));}
   await importData({schema:'trace.v1',sessions:[]},'empty');
   assert.equal((await snapshot()).segments,0);
@@ -139,7 +176,7 @@ try{
   const overflow=await ev('[...document.querySelectorAll("#overflow-list .overflow-item")].map(n=>({url:n.dataset.url,icon:!!n.querySelector(".site-icon"),text:n.textContent}))'),visibleUrls=new Set(denseTags.map(t=>t.url)),hiddenUrls=[...new Set(denseSessions.map(s=>s.url))].filter(url=>!visibleUrls.has(url));
   assert.deepEqual(overflow.map(n=>n.url).sort(),hiddenUrls.sort(),'overflow contains every hidden webpage exactly once');assert.equal((await snapshot()).overflowPages,hiddenUrls.length,'snapshot overflow count matches the actual list');assert.ok(overflow.every(n=>n.icon),'overflow webpage rows retain their site icons');await sameBlocks('overflow list');await exactIntervals(denseSessions,'overflow list');await mainAxisOnly('overflow list');
   const lastHidden=overflow.at(-1);await ev(`(()=>{const n=[...document.querySelectorAll('#overflow-list .overflow-item')].find(n=>n.dataset.url===${JSON.stringify(lastHidden.url)});n.focus();n.click();})()`);await drawer(1);assert.equal((await snapshot()).overflowOpen,false,'page details replace the overflow panel');assert.equal(await ev('document.querySelector(".detail-url").href'),lastHidden.url);await click('#close-inspector');await drawer(0);assert.equal(await ev('document.activeElement.id'),'more-pages','closing a hidden-page detail returns focus to +N');await sameBlocks('after overflow detail');await exactIntervals(denseSessions,'after overflow detail');checks.push('80 crowded webpages retain all 84 intervals; +N lists every hidden page and opens details without changing the main axis');
-  await load();await ev('window.TRACE_DEMO.sessions=window.TRACE_DEMO.sessions.map(s=>({...s,start:new Date(Date.parse(s.start)-86400000*20).toISOString(),end:new Date(Date.parse(s.end)-86400000*20).toISOString()}))');await settings();await ev('[...document.querySelectorAll("#dialog-content button")].find(b=>b.textContent==="恢复示例").click()');assert.ok((await snapshot()).segments>0);assert.notEqual((await snapshot()).date,original);checks.push('restored demo selects latest recorded date');
+  await load();assert.equal((await snapshot()).mode,'demo');assert.ok((await snapshot()).segments>0);assert.equal((await snapshot()).date,original);checks.push('reopening the offline preview discards the prior in-memory import');
   await load();for(const [width,height] of [[1280,900],[1920,1080]]){await cmd('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await pause(100);assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth'),'main axis fits at '+width);await verifyTags(width+' main-axis view',demoSessions);if(width===1920)await shot('trace-ribbon-wide');await click('.event-tag:not([hidden])');await drawer(1);assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth'),'detail fits at '+width);await click('#close-inspector');await drawer(0);await mainAxisOnly(width+' desktop');}checks.push('1280 and 1920 desktop layouts fit the viewport with collision-free tags and page details');
   assert.deepEqual(errors,[]);assert.deepEqual(network.filter(u=>/^https?:/i.test(u)),[]);checks.push('no script errors or remote requests');
   fs.writeFileSync(path.join(output,'trace-next-qa.json'),JSON.stringify({passed:true,checks,errors,remoteRequests:[]},null,2));console.log('PASS',checks.join('; '));

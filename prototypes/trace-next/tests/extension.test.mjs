@@ -118,10 +118,10 @@ try {
   else skipped.push('Dashboard exclusion status is superseded by real OS idle state');
   await until(() => dashboard.evaluate('!document.hidden && traceSnapshot().mode === "live"'));
   await openSettings();
-  // Date buttons are dynamically created in settings; unchanged refreshes must
+  // Settings controls are created when the dialog opens; unchanged refreshes must
   // neither detach the focused node nor move keyboard focus back to the body.
   const focusKey = await dashboard.evaluate(`(() => {
-    window.__traceTestFocused = document.querySelector('#prev-day');
+    window.__traceTestFocused = document.querySelector('#sound-button');
     window.__traceTestFocused.focus();
     return document.activeElement.id;
   })()`);
@@ -155,14 +155,16 @@ try {
   assert.equal(await dashboard.evaluate('document.querySelector("#settings-dialog").open'), false);
   await openSettings();
   assert.equal((await send({ type: 'trace:get' })).recording, true);
-  assert.match(await dashboard.evaluate('document.querySelector("#record-button").getAttribute("aria-label")'), /暂停记录/);
+  assert.equal(await dashboard.evaluate('document.querySelector("#record-button").textContent'), '暂停记录');
   assert.equal(await dashboard.evaluate('traceSnapshot().allSessions'), 1);
   checks.push('import without recording/status retains live pause control while recorder is enabled');
   await dashboard.evaluate('document.querySelector("#record-button").click()');
   await until(async () => !(await send({ type: 'trace:get' })).recording);
-  await until(() => dashboard.evaluate('traceSnapshot().mode === "live" && document.querySelector("#record-button").getAttribute("aria-label").includes("开始记录")'));
-  checks.push('Pause from imported view pauses actual worker and returns to live records');
-  await dashboard.evaluate('document.querySelector("#close-dialog").click()');
+  await until(() => dashboard.evaluate('traceSnapshot().mode === "import" && document.querySelector("#record-button").textContent === "开始记录"'));
+  assert.equal(await dashboard.evaluate('traceSnapshot().allSessions'), 1);
+  await dashboard.evaluate('document.querySelector("#return-live").click()');
+  await until(() => dashboard.evaluate('traceSnapshot().mode === "live" && !document.querySelector("#settings-dialog").open'));
+  checks.push('Pause from imported view pauses the worker; returning explicitly reopens live records');
   const paused = await send({ type: 'trace:get' });
   await dashboard.evaluate(`chrome.tabs.update(${tabB.id},{active:true})`);
   await pause(500);

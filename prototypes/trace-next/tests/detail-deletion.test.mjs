@@ -230,69 +230,171 @@ const pageDayAction = '#detail-delete-day';
 const confirmButton = '#dialog-content button.danger';
 const undoAction = '#delete-undo-action';
 
-test('exports only the current source across all dates with its full URL privacy notice', async t => {
-  const app = await dashboard(t);
-  const { window, click, find, local, importVisits, writes } = app;
-  let blob, download;
+function captureExports({ window }) {
+  const downloads = [];
+  let blob;
   window.URL.createObjectURL = value => { blob = value; return 'blob:synthetic-export'; };
   window.URL.revokeObjectURL = () => {};
-  window.HTMLAnchorElement.prototype.click = function () { download = this.download; };
-  async function exported(label, source, expected, demo = false) {
-    click('#settings-button');
-    const button = find('#export-button');
-    const caption = find('#' + button.getAttribute('aria-describedby'));
-    assert.ok(caption.textContent.includes(label + ' · 全部日期'));
-    assert.ok(caption.textContent.includes('完整网址（含参数）和标题'));
-    click('#export-button');
-    const payload = JSON.parse(await new Promise((resolve, reject) => {
-      const reader = new window.FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsText(blob);
-    }));
+  window.HTMLAnchorElement.prototype.click = function () { downloads.push({ blob, name: this.download }); };
+  return downloads;
+}
+
+async function readExport({ window }, download) {
+  assert.ok(download, 'expected an exported file');
+  const reader = new window.FileReader();
+  const text = await new Promise((resolve, reject) => {
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(download.blob);
+  });
+  return JSON.parse(text);
+}
+
+function enterExportDate({ find, window }, selector, date) {
+  const input = find(selector);
+  input.value = date;
+  input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  input.dispatchEvent(new window.Event('change', { bubbles: true }));
+}
+
+test('single-day export uses the viewed date and only the current source, including after a deletion', async t => {
+  const app = await dashboard(t);
+  const { click, local, importVisits, writes } = app;
+  const original = structuredClone(local);
+  async function exported(view, downloads, source, expected, demo = false) {
+    view.click('#settings-button');
+    const before = downloads.length;
+    view.click('#export-button');
+    assert.equal(view.find('#export-start').value, view.snapshot().date);
+    assert.equal(downloads.length, before, 'opening the date picker does not download anything');
+    const scope = view.find('#export-scope').textContent;
+    const sourceLabel = { live: '本机记录', import: '导入文件', demo: '离线预览' }[view.snapshot().mode];
+    assert.ok(scope.includes(sourceLabel));
+    assert.match(scope, /完整网址/);
+    assert.match(scope, /标题/);
+    assert.equal(view.find('#export-day').getAttribute('aria-pressed'), 'true');
+    view.click('#export-confirm');
+    assert.equal(downloads.length, before + 1);
+    assert.equal(view.find('#settings-dialog').open, false);
+    const download = downloads.at(-1);
+    const payload = await readExport(view, download);
     assert.equal(payload.schema, 'trace.v1');
     assert.equal(payload.source, source);
     assert.ok(Number.isFinite(Date.parse(payload.exportedAt)));
     assert.deepEqual(payload.sessions.map(({ host, ...record }) => record), expected);
-    assert.equal(download, `pageago-${app.snapshot().date}${demo ? '-demo' : ''}.json`);
-    click('#close-dialog');
+    assert.equal(download.name, `pageago-${view.snapshot().date}${demo ? '-demo' : ''}.json`);
   }
-  const original = structuredClone(local);
-  await exported('本机记录', 'trace-recorder', original);
+  const downloads = captureExports(app);
+  const todayRecords = original.slice(1);
+  await exported(app, downloads, 'trace-recorder', todayRecords);
   app.openPage();
   click(app.action('first'));
   click(confirmButton);
   await setImmediate();
-  await exported('本机记录', 'trace-recorder', original.filter(record => record.id !== 'first'));
+  const remaining = todayRecords.filter(record => record.id !== 'first');
+  await exported(app, downloads, 'trace-recorder', remaining);
   await importVisits({ prefix: 'imported', source: 'custom-import', host: 'imported.example.test' });
-  const imported = original.map(record => ({ ...record, id: 'imported-' + record.id,
+  const imported = todayRecords.map(record => ({ ...record, id: 'imported-' + record.id,
     url: record.url.replace('example.test', 'imported.example.test') }));
-  await exported('导入文件', 'custom-import', imported);
+  await exported(app, downloads, 'custom-import', imported);
   await importVisits({ prefix: 'demo', source: 'synthetic-demo' });
-  await exported('导入文件', 'synthetic-demo', original.map(record => ({ ...record, id: 'demo-' + record.id })), true);
+  await exported(app, downloads, 'synthetic-demo', todayRecords.map(record => ({ ...record, id: 'demo-' + record.id })), true);
   click('#settings-button');
   click('#return-live');
   await setImmediate();
   click('#close-dialog');
-  await exported('本机记录', 'trace-recorder', original.filter(record => record.id !== 'first'));
+  await exported(app, downloads, 'trace-recorder', remaining);
   assert.deepEqual(writes().map(message => message.type), ['trace:delete-records']);
 
   const demo = await dashboard(t, { extension: false });
-  let demoBlob;
-  demo.window.URL.createObjectURL = value => { demoBlob = value; return 'blob:synthetic-demo'; };
-  demo.window.URL.revokeObjectURL = () => {};
-  demo.window.HTMLAnchorElement.prototype.click = () => {};
-  demo.click('#settings-button');
-  assert.ok(demo.find('#export-scope').textContent.includes('示例数据 · 全部日期'));
-  demo.click('#export-button');
-  const demoPayload = JSON.parse(await new Promise(resolve => {
-    const reader = new demo.window.FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.readAsText(demoBlob);
-  }));
-  assert.equal(demoPayload.source, 'synthetic-demo');
-  assert.deepEqual(demoPayload.sessions.map(({ host, ...record }) => record), original);
+  await exported(demo, captureExports(demo), 'synthetic-demo', todayRecords, true);
   assert.deepEqual(demo.writes(), []);
+});
+
+test('range exports use inclusive local dates, clip both boundaries across DST and can be imported again', async t => {
+  const previousTimeZone = process.env.TZ;
+  process.env.TZ = 'America/New_York';
+  t.after(() => {
+    if (previousTimeZone === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTimeZone;
+  });
+  // March 8 starts at 05:00 UTC. March 10 starts at 04:00 UTC after the spring transition.
+  const records = [
+    ['ending-at-start', '2026-03-08T04:50:00Z', '2026-03-08T05:00:00Z'],
+    ['cross-start', '2026-03-08T04:59:50Z', '2026-03-08T05:00:15Z'],
+    ['cross-inner-midnight', '2026-03-09T03:59:58Z', '2026-03-09T04:00:06Z'],
+    ['cross-end', '2026-03-10T03:59:45Z', '2026-03-10T04:00:11Z'],
+    ['starting-at-end', '2026-03-10T04:00:00Z', '2026-03-10T04:01:00Z'],
+  ].map(([id, start, end]) => ({
+    id, url: pageUrl, title: id, start: new Date(start).toISOString(), end: new Date(end).toISOString(),
+  }));
+  const app = await dashboard(t, { local: structuredClone(records) });
+  const { click, find, importFile, snapshot } = app;
+  const downloads = captureExports(app);
+  const original = snapshot();
+  click('#settings-button');
+  click('#export-button');
+  click('#export-range');
+  assert.equal(find('#export-range').getAttribute('aria-pressed'), 'true');
+  enterExportDate(app, '#export-start', '2026-03-08');
+  enterExportDate(app, '#export-end', '2026-03-09');
+  click('#export-confirm');
+  assert.equal(downloads.length, 1);
+  assert.match(downloads[0].name, /2026-03-08.*2026-03-09.*\.json$/);
+  const payload = await readExport(app, downloads[0]);
+  assert.deepEqual(payload.sessions.map(({ host, ...row }) => row), [
+    { ...records[1], start: '2026-03-08T05:00:00.000Z' },
+    records[2],
+    { ...records[3], end: '2026-03-10T04:00:00.000Z' },
+  ]);
+  assert.equal(snapshot().date, original.date);
+  assert.deepEqual(snapshot().viewport, original.viewport);
+  assert.deepEqual(app.local, records);
+
+  if (find('#settings-dialog').open) click('#close-dialog');
+  await importFile(payload);
+  assert.equal(snapshot().mode, 'import');
+  assert.equal(snapshot().allSessions, 3);
+  assert.equal(snapshot().date, '2026-03-09');
+  assert.deepEqual(app.writes(), []);
+});
+
+test('empty and reversed ranges cannot download, and leaving export keeps the main date', async t => {
+  const app = await dashboard(t);
+  const { click, find, snapshot } = app;
+  const downloads = captureExports(app);
+  const date = snapshot().date;
+  click('#settings-button');
+  assert.equal(find('#settings-dialog input[type=date]'), null);
+  assert.equal(find('#measurement-info'), null);
+  assert.equal(find('#restore-demo'), null);
+  click('#export-button');
+  enterExportDate(app, '#export-start', '');
+  assert.equal(find('#export-confirm').disabled, true);
+  enterExportDate(app, '#export-start', '2026-06-13');
+  assert.equal(find('#export-confirm').disabled, true);
+  click('#export-confirm');
+  click('#export-range');
+  enterExportDate(app, '#export-start', '2026-06-15');
+  enterExportDate(app, '#export-end', '2026-06-14');
+  assert.equal(find('#export-confirm').disabled, true);
+  click('#export-confirm');
+  assert.deepEqual(downloads, []);
+  click('#export-back');
+  assert.ok(find('#export-button'));
+  assert.equal(find('#export-start'), null);
+  assert.equal(snapshot().date, date);
+
+  click('#export-button');
+  click('#export-range');
+  click('#export-day');
+  enterExportDate(app, '#export-start', '2026-06-14');
+  click('#export-confirm');
+  assert.equal(downloads.length, 1);
+  const exported = await readExport(app, downloads[0]);
+  assert.deepEqual(exported.sessions.map(row => row.id), ['other-day']);
+  assert.equal(downloads[0].name, 'pageago-2026-06-14.json');
+  assert.equal(snapshot().date, date);
 });
 
 test('cancels or confirms a single live visit without altering other visits', async t => {
@@ -839,7 +941,8 @@ test('renders compatible import records literally and isolates external links', 
 });
 
 test('keeps imported activity in sync across the timeline, details and statistics at the current time', async t => {
-  const { window, click, find, importFile, openPage, snapshot } = await dashboard(t, { extension: false });
+  const app = await dashboard(t, { extension: false });
+  const { click, find, importFile, openPage, snapshot } = app;
   const date = '2026-06-15';
   const timestamp = (offset, day = 0) => new Date(2026, 5, 15 + day, 18, 0, offset).toISOString();
   const sessions = [
@@ -877,22 +980,12 @@ test('keeps imported activity in sync across the timeline, details and statistic
   assert.equal(find('.detail-session[data-session="spanning-now"] .visit-time').textContent, '17:58:20 — 18:00:00');
   assert.equal(find('.detail-session[data-session="spanning-now"] time').textContent, '1min 40s');
 
-  let exportedBlob;
-  window.URL.createObjectURL = blob => {
-    exportedBlob = blob;
-    return 'blob:pageago-fixture';
-  };
-  window.URL.revokeObjectURL = () => {};
-  window.HTMLAnchorElement.prototype.click = () => {};
+  const downloads = captureExports(app);
   click('#settings-button');
   click('#export-button');
-  const exportedContent = await new Promise((resolve, reject) => {
-    const reader = new window.FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsText(exportedBlob);
-  });
-  assert.deepEqual(JSON.parse(exportedContent).sessions.map(({ host, ...record }) => record), sessions);
+  click('#export-confirm');
+  const exported = await readExport(app, downloads[0]);
+  assert.deepEqual(exported.sessions.map(({ host, ...record }) => record), sessions.slice(0, -1));
 
   await importFile({ schema: 'trace.v1', sessions: sessions.slice(-2) });
   const futureOnly = snapshot();
@@ -1046,26 +1139,26 @@ test('distinguishes a cross-year heatmap cell from the full week it opens', asyn
   assert.doesNotMatch(find(tooltip).textContent, /查看完整周/);
 });
 
-test('restoring the standalone demo supersedes a pending import and keeps its palette separate', async t => {
-  const pending = Promise.withResolvers();
-  const { window, click, importVisits, snapshot } = await dashboard(t, { extension: false });
+test('standalone settings omit the demo controls and the demo palette stays separate from an import', async t => {
+  const { window, click, find, importVisits, snapshot } = await dashboard(t, { extension: false });
   const demoKey = 'trace.site-colors.v1.demo';
   const importKey = 'trace.site-colors.v1.import';
   const originalDemoPalette = window.localStorage.getItem(demoKey);
   assert.ok(originalDemoPalette);
+  click('#settings-button');
+  assert.equal(find('#restore-demo'), null);
+  assert.equal(find('#measurement-info'), null);
+  assert.equal(find('#settings-dialog input[type=date]'), null);
+  click('#close-dialog');
 
   await importVisits({ source: 'synthetic-demo', host: 'import.example' });
   assert.equal(snapshot().mode, 'import');
   assert.equal(window.localStorage.getItem(demoKey), originalDemoPalette);
   assert.ok(JSON.parse(window.localStorage.getItem(importKey)).entries.some(([host]) => host === 'import.example'));
 
-  await importVisits({ beforeRead: pending.promise });
   click('#settings-button');
-  click('#restore-demo');
-  pending.resolve();
-  await setImmediate();
-  assert.equal(snapshot().mode, 'demo');
-  assert.equal(window.localStorage.getItem(demoKey), originalDemoPalette);
+  assert.equal(find('#restore-demo'), null);
+  assert.equal(snapshot().mode, 'import');
 });
 
 test('a clear confirmation from the local view cannot act after an import', async t => {
@@ -1247,9 +1340,9 @@ test('replacing settings content moves focus to its heading and resets the dialo
   };
 
   openSettings();
-  switchContent('#measurement-info');
-  assert.equal(heading.textContent, '关于计时');
-  assert.match(find('#dialog-content').textContent, /空闲阈值为 60 秒/);
+  switchContent('#export-button');
+  assert.match(heading.textContent, /导出/);
+  assert.ok(find('#export-start'));
 
   click('#close-dialog');
   openSettings();
@@ -1262,9 +1355,10 @@ test('replacing settings content moves focus to its heading and resets the dialo
   click('#close-dialog');
   await importVisits({ source: 'activitywatch-foreground' });
   openSettings();
-  switchContent('#measurement-info');
-  assert.equal(heading.textContent, '关于计时');
-  assert.match(find('#dialog-content').textContent, /来自本机 ActivityWatch/);
+  switchContent('#export-button');
+  assert.ok(find('#export-start'));
+  click('#export-back');
+  assert.ok(find('#import-button'));
 });
 
 test('live polling preserves focused details until records or their elapsed activity change', async t => {
@@ -2312,13 +2406,8 @@ test('a local day with no midnight excludes the next day from the deletion list'
     ['cross-midnight', '2018-11-05T01:59:50Z', '2018-11-05T02:00:20Z'],
     ['next-day', '2018-11-05T02:15:00Z', '2018-11-05T02:16:00Z'],
   ].map(([id, start, end]) => ({ id, url: pageUrl, title: 'Synthetic document', start, end }));
-  const { window, click, find, openPage, action, snapshot } = await dashboard(t, { local });
-
-  click('#settings-button');
-  const input = find('#date-input');
-  input.value = date;
-  input.dispatchEvent(new window.Event('change'));
-  click('#close-dialog');
+  const { click, find, openPage, action, snapshot } = await dashboard(t, { local, now: () => end + 3_600_000 });
+  click('#date-previous');
   assert.equal(snapshot().date, date);
   assert.deepEqual([...snapshot().bounds], [start, end]);
   assert.equal(find('#axis-ticks .tick:last-child').textContent, '24:00');

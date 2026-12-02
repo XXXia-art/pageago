@@ -191,6 +191,24 @@
   </div>
 </dialog>
 <dialog id="settings-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><h2 id="dialog-title" tabindex="-1">设置</h2><button class="icon-button" id="close-dialog" aria-label="关闭" autofocus><svg><use href="#i-close"/></svg></button></div><div id="dialog-content"></div></dialog>
+<template id="export-template">
+  <form id="export-form">
+    <div class="segmented export-modes" role="group" aria-label="导出范围">
+      <button type="button" id="export-day" class="active" aria-pressed="true">单日</button>
+      <button type="button" id="export-range" aria-pressed="false">多日</button>
+    </div>
+    <div class="export-dates">
+      <label><span id="export-start-label">日期</span><input type="date" id="export-start" required></label>
+      <label id="export-end-field" hidden>结束日期<input type="date" id="export-end" required disabled></label>
+    </div>
+    <p id="export-status" role="status"></p>
+    <p class="dialog-copy" id="export-scope"></p>
+    <div class="dialog-actions">
+      <button type="button" id="export-back" class="button">返回</button>
+      <button type="submit" id="export-confirm" class="button primary" aria-describedby="export-scope" disabled>导出 JSON</button>
+    </div>
+  </form>
+</template>
 <input type="file" id="import-input" accept="application/json,.json" hidden>
 <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 <div class="toast-stack">

@@ -36,7 +36,7 @@
 
 [在 Microsoft Edge 加载项中搜索 PageAgo](https://microsoftedge.microsoft.com/addons/search/PageAgo) · [在 Chrome 应用商店中搜索 PageAgo](https://chromewebstore.google.com/search/PageAgo)
 
-**[下载 PageAgo 0.1.0 扩展安装包（ZIP）](https://raw.githubusercontent.com/XXXia-art/pageago/main/downloads/pageago-0.1.0.zip)**
+**[下载 PageAgo 0.1.1 扩展安装包（ZIP）](https://raw.githubusercontent.com/XXXia-art/pageago/main/downloads/pageago-0.1.1.zip)**
 
 1. 将 ZIP 解压到一个准备长期保留的文件夹。
 2. 在浏览器地址栏输入 `edge://extensions`（Edge）或 `chrome://extensions`（Chrome），按回车，开启**开发人员模式**。
@@ -61,8 +61,9 @@
 <summary>计时与数据细节</summary>
 
 - 系统空闲阈值为 60 秒，约每 30 秒保存一次；超过 45 秒的保存间隔不补算，崩溃可能丢失最后未保存的一段。
-- **导出包含完整 URL**，包括查询参数和片段，可能涉及隐私；URL 中的用户名、密码字段会移除。导入 JSON 仅在当前页面内存中查看，不写入记录器。
-- **约 8 MiB 时暂停记录**，不会自动删除旧数据。清空或卸载前请先导出；卸载会移除扩展本地数据。
+- 在**设置 → 导出**中选择一天或一段连续日期（含首尾两天）。日期按本地时间计算，跨午夜的访问只导出所选日期内的部分。查看导入文件时，导出的记录也来自该文件。
+- **导出包含网页标题和完整 URL**，包括查询参数和片段。URL 中的用户名和密码会移除。导入 JSON 仅在当前页面内存中查看。
+- **约 8 MiB 时暂停记录**，不会自动删除旧数据。清空或卸载前，请导出所有希望保留的日期。
 
 计时与恢复机制见[记录器说明](prototypes/trace-next/extension/RECORDER.md)，导入格式见[技术文档](prototypes/trace-next/README.md)。
 

@@ -38,7 +38,7 @@ PageAgo works on **desktop Edge and Chrome 120+**. The interface is in Simplifie
 
 [Search Microsoft Edge Add-ons for PageAgo](https://microsoftedge.microsoft.com/addons/search/PageAgo) · [Search the Chrome Web Store for PageAgo](https://chromewebstore.google.com/search/PageAgo)
 
-**[Download the PageAgo 0.1.0 extension (ZIP)](https://raw.githubusercontent.com/XXXia-art/pageago/main/downloads/pageago-0.1.0.zip)**
+**[Download the PageAgo 0.1.1 extension (ZIP)](https://raw.githubusercontent.com/XXXia-art/pageago/main/downloads/pageago-0.1.1.zip)**
 
 1. Extract the ZIP to a folder you plan to keep.
 2. Enter `edge://extensions` (Edge) or `chrome://extensions` (Chrome) in the address bar and enable **Developer mode**.
@@ -67,8 +67,9 @@ Incognito windows are excluded. It does not read page content, cookies, password
 <summary>Timing and data details</summary>
 
 - **Timing.** The system-idle threshold is 60 seconds; checkpoints run about every 30 seconds. Gaps over 45 seconds are discarded, and a crash may lose the last unsaved interval.
-- **Exports contain full URLs**, including query parameters and fragments. URL username/password fields are removed. Imported JSON stays in the current page's memory and is not added to the recorder.
-- **At about 8 MiB, recording pauses** instead of deleting older data. Export before clearing or uninstalling; uninstalling removes the extension's local data.
+- In **Settings → Export**, choose one day or a date range, including both the start and end dates. Dates use local time. A visit that crosses midnight is clipped to the selected dates. When viewing an imported file, you export records from that file.
+- **Exports contain page titles and full URLs**, including query parameters and fragments. Username and password fields are removed from URLs. Imported JSON stays in the current page’s memory.
+- **Recording pauses at about 8 MiB** and keeps older records. Export every date you want to keep before clearing data or uninstalling.
 
 See the [recorder notes](prototypes/trace-next/extension/RECORDER.md) for measurement and recovery details, and the [technical guide](prototypes/trace-next/README.md) for the import format.
 
