@@ -61,7 +61,7 @@ The theme library accepts editable `.pageago-theme` packages with custom timelin
 
 Incognito windows are excluded. It does not read page content, cookies, passwords, forms or browser history.
 
-**Foreground time is an estimate**, not a measure of reading, attention or learning.
+**Foreground time is an estimate**, not a measure of reading, attention or learning. [Privacy policy](PRIVACY.md#english)
 
 <details>
 <summary>Timing and data details</summary>
