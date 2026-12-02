@@ -67,6 +67,19 @@ try{
   await ev('document.querySelector("#settings-button").focus()');
   await settings();
   assert.equal(await ev('document.querySelector("#date-popover").hidden && document.querySelector("#settings-dialog").open'),true);
+  const statusPoint=await ev(`(()=>{
+    const label=document.getElementById('record-status');
+    const rect=label.getBoundingClientRect();
+    return {x:rect.left+4,y:rect.top+rect.height/2};
+  })()`);
+  await cmd('Input.dispatchMouseEvent',{type:'mousePressed',...statusPoint,button:'left',clickCount:2});
+  await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',...statusPoint,button:'left',clickCount:2});
+  assert.equal(await ev('getSelection().toString()'),'','double-clicking the recording status cannot select its text');
+  assert.equal(await ev('getComputedStyle(document.getElementById("record-status")).cursor'),'default');
+  assert.equal(await ev('getComputedStyle(document.getElementById("date-input")).userSelect'),'text');
+  await click('#measurement-info');
+  assert.equal(await ev('document.activeElement.id'),'dialog-title');
+  assert.equal(await ev('getComputedStyle(document.activeElement).outlineStyle'),'none');
   await closeSettings();
   assert.equal(await ev('document.activeElement.id'),'settings-button','closing settings returns focus to the corner control');
   assert.equal(await ev('document.querySelectorAll("#scene .lane").length'),initial.pages);

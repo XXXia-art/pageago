@@ -67,60 +67,109 @@ try {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   };
-  const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
-  const screenshot = async file => {
-    const image = await command('Page.captureScreenshot', {format: 'png', captureBeyondViewport: false});
+  const viewport = {width: 1100, height: 900};
+  const pointer = (type, x, y, state = {}) =>
+    command('Input.dispatchMouseEvent', {type, x, y, ...state});
+  const center = selector => evaluate(`(() => {
+    const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height/2};
+  })()`);
+  async function clickControl(selector) {
+    const {x, y} = await center(selector);
+    await pointer('mouseMoved', x, y);
+    await pointer('mousePressed', x, y, {button:'left', buttons:1, clickCount:1});
+    await pointer('mouseReleased', x, y, {button:'left', clickCount:1});
+  }
+  const screenshot = async (file, clip) => {
+    const image = await command('Page.captureScreenshot', {format: 'png', captureBeyondViewport: false, clip});
     fs.writeFileSync(file, Buffer.from(image.data, 'base64'));
   };
+  let crop;
   const frame = async (duration = 90) => {
     const file = `${String(captures.length).padStart(4, '0')}.png`;
-    await screenshot(path.join(frames, file));
+    await screenshot(path.join(frames, file), crop);
     captures.push({file, duration});
-  };
-  const animateFrames = async (count, duration = 90) => {
-    for (let i = 0; i < count; i++) {await frame(duration); await pause(18);}
   };
 
   await command('Page.enable'); await command('Runtime.enable'); await command('Network.enable');
   await command('Network.setBlockedURLs', {urls: ['http://*', 'https://*']});
   await command('Emulation.setTimezoneOverride', {timezoneId: 'Asia/Shanghai'});
-  await command('Emulation.setDeviceMetricsOverride', {width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false});
+  await command('Emulation.setDeviceMetricsOverride', {...viewport, deviceScaleFactor: 1, mobile: false});
   await command('Page.navigate', {url: pathToFileURL(path.join(root, 'prototypes', 'trace-next', 'dist', 'index.html')).href});
   await until(() => evaluate('typeof traceSnapshot === "function" && traceSnapshot().ready'), 'synthetic demo ready');
   assert.equal(await evaluate('TRACE_DEMO.source'), 'synthetic-demo', 'README may only show the bundled synthetic fixture');
   assert.equal((await evaluate('traceSnapshot()')).mode, 'demo', 'never capture an imported or live record');
-  await pause(1200);
-  await evaluate('document.activeElement?.blur()');
-  await screenshot(path.join(media, 'pageago-overview.png'));
-
-  // Record normal controls; do not inject replacement layout, typography, or pages.
-  await frame(1100);
-  await click('#zoom-in'); await animateFrames(5);
-  await click('#zoom-in'); await animateFrames(6);
-  const nav = await evaluate('(()=>{const r=document.querySelector("#timeline-nav").getBoundingClientRect();return {x:r.x+r.width*.64,y:r.y+r.height*.4};})()');
-  await command('Input.dispatchMouseEvent', {type:'mouseMoved', ...nav});
-  await command('Input.dispatchMouseEvent', {type:'mousePressed', ...nav, button:'left', clickCount:1});
-  for (let i = 1; i <= 10; i++) {
-    await command('Input.dispatchMouseEvent', {type:'mouseMoved', x:nav.x-i*22, y:nav.y, button:'left', buttons:1});
-    await frame(70);
+  const afternoon = 16 * 60 + 48, evening = 21 * 60 + 44;
+  // Fixed-date builds generate UTC visits. In Shanghai their newest calendar
+  // date can be a partial morning. Pick a populated evening via the date dock.
+  const date = await evaluate(`(() => {
+    const visits = TRACE_DEMO.sessions.map(s => [Date.parse(s.start), Date.parse(s.end)]);
+    const day = new Date(traceSnapshot().date + 'T12:00:00');
+    for (let i = 0; i < 8; i++, day.setDate(day.getDate() - 1)) {
+      const t = new Date(day).setHours(0, ${evening}, 0, 0);
+      if (visits.some(([start,end]) => start <= t && t < end)) {
+        return [day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-');
+      }
+    }
+  })()`);
+  assert.ok(date, 'synthetic demo has a visit at the featured hour');
+  while ((await evaluate('traceSnapshot().date')) > date) {
+    const before = await evaluate('traceSnapshot().date');
+    await clickControl('#date-previous');
+    await until(() => evaluate(`traceSnapshot().date < ${JSON.stringify(before)}`), 'previous fixture date');
+    await pause(400);
   }
-  await command('Input.dispatchMouseEvent', {type:'mouseReleased', x:nav.x-220, y:nav.y, button:'left', clickCount:1});
-  await animateFrames(4);
-  await command('Input.dispatchMouseEvent', {type:'mouseMoved', x:35, y:40});
-  await click('#hour-dial-reset'); await animateFrames(6);
-  await click('#day-search-open'); await animateFrames(6);
-  await command('Input.insertText', {text:'arxiv'});
-  await animateFrames(5); await frame(1300);
-  await command('Input.dispatchKeyEvent', {type:'keyDown', key:'Escape', code:'Escape', windowsVirtualKeyCode:27});
-  await command('Input.dispatchKeyEvent', {type:'keyUp', key:'Escape', code:'Escape', windowsVirtualKeyCode:27});
-  await animateFrames(5);
-  await click('#date-previous'); await animateFrames(7); await frame(1100);
-  await click('#date-next'); await animateFrames(7); await frame(900);
+  await until(() => evaluate('document.querySelector("#daylight-canvas").dataset.daylightReady === "true"'), 'study artwork');
+  await pause(400);
+  await pointer('mouseMoved', 12, 12);
+  if (!process.argv.includes('--animation-only')) await screenshot(path.join(media, 'pageago-overview.png'));
+
+  // Frame the real controls and room together, trimming only the blank space
+  // above the first row of visits. Keep exactly the same camera for the loop.
+  crop = await evaluate(`(() => {
+    const tops = [...document.querySelectorAll('.event-tag:not([hidden])')].map(n => n.getBoundingClientRect().top);
+    const y = Math.max(0, Math.floor(Math.min(...tops) - 28));
+    return {x:0, y, width:document.documentElement.clientWidth, height:innerHeight-y, scale:1};
+  })()`);
+  await frame(1100);
+  const dial = await evaluate('document.querySelector(".hour-dial-track").getBoundingClientRect().toJSON()');
+  const xAt = minute => dial.left + dial.width * minute / 1440;
+  const y = dial.top + dial.height / 2;
+  await pointer('mouseMoved', xAt(afternoon), y);
+  await pointer('mousePressed', xAt(afternoon), y, {button:'left', buttons:1, clickCount:1});
+  await pause(100);
+  await frame(420);
+  for (let i = 1; i <= 60; i++) {
+    const p = i / 60;
+    const minute = afternoon + (evening - afternoon) * p * p * (3 - 2 * p);
+    await pointer('mouseMoved', xAt(minute), y, {button:'left', buttons:1});
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    await frame(80);
+  }
+  await pointer('mouseReleased', xAt(evening), y, {button:'left', clickCount:1});
+  await pause(300);
+  assert.ok((await evaluate('traceSnapshot()')).zoom >= 23, 'dial is showing an hour');
+  const minute = Number(await evaluate('document.querySelector(".hour-dial-track").getAttribute("aria-valuenow")'));
+  assert.ok(Math.abs(minute - evening) < 6, 'night-time frame was reached');
+  // Hover an actual visible visit to show its short title above the ruler.
+  const block = await evaluate(`(() => {
+    const r = [...document.querySelectorAll('.block')].map(n => n.getBoundingClientRect())
+      .filter(r => r.width > 16 && r.left >= 0 && r.right <= innerWidth).sort((a,b) => b.width - a.width)[0];
+    return {x:r.x+r.width/2, y:r.y+r.height/2};
+  })()`);
+  await pointer('mouseMoved', block.x, block.y);
+  await until(() => evaluate('!document.querySelector("#time-probe").hidden && !document.querySelector("#probe-page").hidden'), 'visit title on timeline');
+  await frame(1300);
+  await clickControl('#hour-dial-reset');
+  await pointer('mouseMoved', 12, 12);
+  await until(() => evaluate('traceSnapshot().zoom === 1'), 'full day restored');
+  await pause(400);
+  await frame(700);
   assert.deepEqual(errors, [], 'no browser exceptions during capture');
   assert.deepEqual(requests, [], 'README capture must remain offline');
-  const manifest = {source:'synthetic-demo', screenshot:'docs/media/pageago-overview.png', width:1600, height:1000, frames:captures};
+  const manifest = {source:'synthetic-demo', width:crop.width, height:crop.height, frames:captures};
   fs.writeFileSync(path.join(work, 'capture.json'), JSON.stringify(manifest, null, 2));
-  console.log(JSON.stringify({work, screenshot:path.join(media, 'pageago-overview.png'), frames:captures.length, source:manifest.source}));
+  console.log(JSON.stringify({work, width:crop.width, height:crop.height, frames:captures.length, source:manifest.source}));
 } catch (error) {
   console.error(error.stack || error.message);
   if (browserLog) fs.writeFileSync(path.join(work, 'browser.log'), browserLog);

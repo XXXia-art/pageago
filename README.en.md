@@ -18,7 +18,7 @@
   &nbsp; · &nbsp; <a href="README.md">简体中文</a>
 </p>
 
-![PageAgo timeline: zooming, panning, resetting, searching and changing dates. All activity is synthetic.](docs/media/pageago-interactions.gif)
+![Scrub from the full day into an evening hour as the study lights up. Hover over a visit to see its title, then return to the full day. Shown with synthetic records.](docs/media/pageago-interactions.gif)
 
 <details>
 <summary>The study beneath the timeline · noon and late night</summary>
