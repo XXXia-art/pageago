@@ -32,20 +32,20 @@
 
 ## 安装指南
 
-支持 **PC 端 Edge / Chrome 120+**，目前主要在 Windows 上测试。[下载 ZIP](https://github.com/XXXia-art/pageago/archive/refs/heads/main.zip) 并解压，然后：
+支持桌面版 **Edge / Chrome 120+**。PageAgo 尚未上架，可在官方商店中搜索。
 
-解压后先打开 `pageago-main`（或实际的仓库文件夹），再找到 `prototypes/trace-next/extension`。应选择的文件夹内直接包含 `manifest.json`、`worker.js` 和 `dashboard.html`，不要选择 ZIP、仓库根目录或 `dist`。若使用本地构建生成的 `output/pageago-extension.zip`，则选择它解压后直接包含 `manifest.json` 的文件夹。
+[在 Microsoft Edge 加载项中搜索 PageAgo](https://microsoftedge.microsoft.com/addons/search/PageAgo) · [在 Chrome 应用商店中搜索 PageAgo](https://chromewebstore.google.com/search/PageAgo)
 
-1. 打开 `edge://extensions` 或 `chrome://extensions`，开启**开发人员模式**。
-2. 点击**加载解压缩的扩展**，选择 [`prototypes/trace-next/extension`](prototypes/trace-next/extension) 文件夹。
-3. 将 PageAgo 固定到工具栏，点击图标打开本机时间轴。
-4. 点击时间轴右下角的**设置**（齿轮图标），选择**开始记录**。
+**[下载 PageAgo 0.1.0 扩展安装包（ZIP）](https://raw.githubusercontent.com/XXXia-art/pageago/main/downloads/pageago-0.1.0.zip)**
 
-**安装后默认暂停**，开始或暂停状态会在重启浏览器后保留。
+1. 将 ZIP 解压到一个准备长期保留的文件夹。
+2. 在浏览器地址栏输入 `edge://extensions`（Edge）或 `chrome://extensions`（Chrome），按回车，开启**开发人员模式**。
+3. 点击**加载解压缩的扩展**（Chrome 中为**加载已解压的扩展程序**），选择解压后直接包含 `manifest.json` 的文件夹。
+4. 从浏览器工具栏的**扩展**菜单打开 **PageAgo**，点击时间轴右下角的**设置 → 开始记录**。
 
-想先试用，可打开 [`prototypes/trace-next/dist/index.html`](prototypes/trace-next/dist/index.html) 离线演示；Windows 也可双击根目录的 [`Open-PageAgo.cmd`](Open-PageAgo.cmd)。
+安装后默认暂停。可将 PageAgo 固定到工具栏，方便下次打开。
 
-以上文件需在下载解压后的本地文件夹中打开；GitHub 上的文件链接只展示源码。离线演示使用合成数据；开始采集请从浏览器工具栏的 PageAgo 图标进入扩展。
+只想看看效果？[下载项目 ZIP](https://github.com/XXXia-art/pageago/archive/refs/heads/main.zip) 并解压，打开 `prototypes/trace-next/dist/index.html` 即可体验合成数据演示。Windows 用户也可双击项目中的 `Open-PageAgo.cmd`。
 
 首次验证：开始记录后，在普通窗口打开一个不含私人信息的 HTTP(S) 示例网页，保持窗口在前台并正常操作几秒，再点击 PageAgo 图标查看**今天**的时间轴。用搜索查找该网页标题，点击标题应能重新打开，点击时间可定位访问区间。它不会补录安装前的浏览历史。若没有记录，点击右下角的设置，查看「网页记录」状态；离线演示、无痕窗口、浏览器内部页和系统空闲时不会采集。加载扩展后保留解压目录，移动或删除目录会使扩展无法正常加载。
 

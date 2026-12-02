@@ -34,26 +34,24 @@ Scrub the timeline to see daylight move across the piano, the curtains close and
 
 ## Installation
 
-Supports **desktop Edge / Chrome 120+**, primarily tested on Windows. The interface is currently in Simplified Chinese.
+PageAgo works on **desktop Edge and Chrome 120+**. The interface is in Simplified Chinese. PageAgo has no published store listing yet.
 
-Download the [project ZIP](https://github.com/XXXia-art/pageago/archive/refs/heads/main.zip) and extract it.
+[Search Microsoft Edge Add-ons for PageAgo](https://microsoftedge.microsoft.com/addons/search/PageAgo) · [Search the Chrome Web Store for PageAgo](https://chromewebstore.google.com/search/PageAgo)
 
-Open `pageago-main` (or your extracted repository folder), then find `prototypes/trace-next/extension`. The folder to load must directly contain `manifest.json`, `worker.js`, and `dashboard.html`. If you built `output/pageago-extension.zip` locally, extract it and select the folder directly containing `manifest.json`. Selecting the repository root, `dist`, or a ZIP file will fail.
+**[Download the PageAgo 0.1.0 extension (ZIP)](https://raw.githubusercontent.com/XXXia-art/pageago/main/downloads/pageago-0.1.0.zip)**
 
-1. Open `edge://extensions` or `chrome://extensions` and enable **Developer mode**.
-2. Select **Load unpacked** and choose [`prototypes/trace-next/extension`](prototypes/trace-next/extension).
-3. Pin PageAgo to the toolbar and click its icon to open the local timeline.
-4. Click the **设置** (Settings) gear in the lower-right corner of the timeline and select **开始记录** (Start recording).
+1. Extract the ZIP to a folder you plan to keep.
+2. Enter `edge://extensions` (Edge) or `chrome://extensions` (Chrome) in the address bar and enable **Developer mode**.
+3. Click **Load unpacked** and select the extracted folder that directly contains `manifest.json`.
+4. Open **PageAgo** from the browser’s **Extensions** menu. Click the **设置** (Settings) gear in the lower-right corner of the timeline and select **开始记录** (Start recording).
 
-**Recording is off after installation.** Start or pause it in Settings; the choice persists across browser restarts.
+Recording is off after installation. You can pin PageAgo to the toolbar for easy access.
 
 To check your first recording, open an HTTP(S) sample page without private information in a normal window. Keep it in the foreground and interact normally for a few seconds, then click PageAgo's toolbar icon and view **today**. Search for the page title: clicking its title should reopen it, and clicking its time should locate the interval. PageAgo does not import browsing history from before installation. If nothing appears, check the **网页记录** (Recording) status in Settings. The offline preview, incognito windows, browser internal pages, and system idle periods do not produce recordings. Keep the extracted folder in place after installation; moving or deleting it can prevent the extension from loading.
 
 ### Offline preview
 
-Open [`prototypes/trace-next/dist/index.html`](prototypes/trace-next/dist/index.html), or double-click `Open-PageAgo.cmd` on Windows. The preview uses synthetic data; recording requires the extension.
-
-Open these files from your downloaded and extracted local folder. GitHub file links display source code. To record pages, open the extension from PageAgo's browser toolbar icon.
+[Download the project ZIP](https://github.com/XXXia-art/pageago/archive/refs/heads/main.zip), extract it and open `prototypes/trace-next/dist/index.html` to try the timeline with synthetic data. On Windows, you can also double-click `Open-PageAgo.cmd` in the extracted project.
 
 ## Your data stays on your device
 
