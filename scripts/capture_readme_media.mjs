@@ -13,8 +13,7 @@ const output = path.join(root, 'output');
 const work = path.join(output, 'readme-media-' + randomUUID());
 const profile = path.join(work, 'isolated-edge-profile');
 const frames = path.join(work, 'frames');
-const media = path.join(root, 'docs', 'media');
-for (const folder of [profile, frames, media]) fs.mkdirSync(folder, {recursive: true});
+for (const folder of [profile, frames]) fs.mkdirSync(folder, {recursive: true});
 const browser = process.env.PAGEAGO_EDGE_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const child = spawn(browser, [
   '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
@@ -122,7 +121,7 @@ try {
   await until(() => evaluate('document.querySelector("#daylight-canvas").dataset.daylightReady === "true"'), 'study artwork');
   await pause(400);
   await pointer('mouseMoved', 12, 12);
-  if (!process.argv.includes('--animation-only')) await screenshot(path.join(media, 'pageago-overview.png'));
+  if (!process.argv.includes('--animation-only')) await screenshot(path.join(work, 'pageago-overview.png'));
 
   // Frame the real controls and room together, trimming only the blank space
   // above the first row of visits. Keep exactly the same camera for the loop.

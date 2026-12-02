@@ -55,9 +55,9 @@ npm run --prefix prototypes/trace-next/tests test:core
 
 Like the DOM regressions, `test:core` uses `--test-isolation=none` to run the seven explicitly listed suites in one Node process, avoiding test-child-process `spawn EPERM` in restricted environments. Tests share a process, so new tests must clean up mocks and global state; assertion failures still return a nonzero exit status.
 
-记录器检查使用内存中的合成记录，覆盖消息来源与权限、写入失败和容量上限、前台事件归属，以及局部删除与撤销。修改默认书房后，请在离线预览中来回拨动刻度，确认同一分钟显示相同的光线，停下时画面静止。DOM 与真实浏览器交互测试需另行准备依赖。
+记录器检查使用内存中的合成记录，覆盖消息来源与权限、写入失败和容量上限、前台事件归属，以及局部删除与撤销。修改默认书房后，请在离线预览中来回拨动刻度，确认回到同一分钟时光线一致。停住刻度，豆包应继续坐在电脑前打字。开启系统的减弱动态效果后，双手应保持静止。DOM 与真实浏览器交互测试需另行准备依赖。
 
-Recorder checks use synthetic records in memory to cover message senders and permissions, failed writes and storage limits, foreground event attribution, and scoped deletion and undo. After editing the default study, scrub the dial in both directions in the offline preview. Returning to the same minute should restore the same light, and the room should hold still when the dial stops. DOM and real-browser interaction tests require separate dependencies.
+Recorder checks use synthetic records in memory to cover message senders and permissions, failed writes and storage limits, foreground event attribution, and scoped deletion and undo. After editing the default study, scrub the dial in both directions in the offline preview. Returning to the same minute should restore the same light. The character should keep typing at the desk when the dial stops and sit still when reduced motion is enabled. DOM and real-browser interaction tests require separate dependencies.
 
 修改统计或主题中的概览、热力图后，还请运行下面两组标准库检查（CI 同样执行）。它们用合成记录覆盖跨午夜、重叠并集、跨年、闰年及纽约夏令时的 23/25 小时日界；在当前 Node 进程中临时切换时区，结束后恢复，不需要启动浏览器或子进程。
 
