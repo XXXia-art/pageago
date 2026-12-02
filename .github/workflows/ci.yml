@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '25.4.0'
+
+      - name: Test history import and offline timeline
+        run: python -m unittest discover -p 'test_*.py'
+
+      - name: Test recorder privacy, data integrity, site colors and study routine
+        run: npm run --prefix prototypes/trace-next/tests test:core
+
+      - name: Test calendar statistics and daylight saving boundaries
+        shell: python {0}
+        run: |
+          import subprocess
+          for suite in ("circular-stats-core", "activity-heatmap-core"):
+              subprocess.run(["node", f"prototypes/trace-next/tests/{suite}.test.mjs"], check=True)
+
+      - name: Install locked DOM test dependencies
+        run: npm ci --prefix prototypes/trace-next/tests --ignore-scripts --no-audit --no-fund
+
+      - name: Test dashboard deletion, source isolation and export privacy
+        run: npm run --prefix prototypes/trace-next/tests test:privacy
+
+      - name: Test community themes and review queue
+        run: node --test --test-isolation=none prototypes/trace-next/tests/theme-package.test.mjs prototypes/trace-next/tests/theme-library.test.mjs prototypes/trace-next/tests/theme-timeline.test.mjs prototypes/trace-next/tests/theme-media.test.mjs prototypes/trace-next/tests/dial-audio.test.mjs community/worker.test.mjs
+
+      - name: Build offline demo and verify extension package
+        shell: python {0}
+        run: |
+          import json
+          import subprocess
+          import sys
+          from zipfile import ZipFile
+
+          subprocess.run([sys.executable, "prototypes/trace-next/build.py", "--output-dir", "output/ci-review", "--demo-date", "2026-12-02"], check=True)
+          with ZipFile("output/ci-review/output/pageago-extension.zip") as archive:
+              manifest = json.loads(archive.read("manifest.json"))
+              for filename in ("dashboard.html", manifest["background"]["service_worker"], *manifest["icons"].values()):
+                  archive.getinfo(filename)
+              corrupt = archive.testzip()
+              if corrupt:
+                  raise SystemExit(f"Corrupt file in extension package: {corrupt}")

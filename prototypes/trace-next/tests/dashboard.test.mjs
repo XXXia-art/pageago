@@ -30,8 +30,6 @@ try{
   const dragAxis=async delta=>{const r=await ev('(()=>{document.querySelector("#timeline-nav").scrollIntoView({block:"center"});const r=document.querySelector("#timeline-nav").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x:r.x,y:r.y});await cmd('Input.dispatchMouseEvent',{type:'mousePressed',x:r.x,y:r.y,button:'left',clickCount:1});for(const fraction of [.25,.5,.75,1]){await pause(16);await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x:r.x,y:r.y+delta*fraction,button:'left',buttons:1});}await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',x:r.x,y:r.y+delta,button:'left',clickCount:1});};
   const settings=async()=>{
     if(await ev('document.querySelector("#settings-dialog").open'))return;
-    await click('#date-trigger');
-    assert.ok(await ev('document.querySelector("#date-popover #settings-button").getClientRects().length'), 'settings is visible in the date picker');
     await click('#settings-button');
   };
   const closeSettings=async()=>{if(await ev('document.querySelector("#settings-dialog").open'))await click('#close-dialog');};
@@ -47,7 +45,7 @@ try{
   const tagLayout=()=>ev(`(()=>{const tags=[...document.querySelectorAll('#constellation .event-tag')].filter(n=>!n.hidden&&n.getClientRects().length&&getComputedStyle(n).display!=='none'&&getComputedStyle(n).visibility!=='hidden');return tags.map(n=>{const r=n.getBoundingClientRect();return {url:n.dataset.url,title:n.title,label:n.getAttribute('aria-label'),text:n.textContent,icon:!!n.querySelector('.site-icon'),x:r.x,y:r.y,width:r.width,height:r.height};});})()`);
   const verifyAnchors=async label=>{const anchors=await ev(`(()=>{return [...document.querySelectorAll('#constellation .event-tag')].filter(n=>!n.hidden&&n.getClientRects().length).map(tag=>{const anchor=[...document.querySelectorAll('.event-anchor')].find(n=>n.dataset.url===tag.dataset.url),link=[...document.querySelectorAll('.event-link')].find(n=>n.dataset.url===tag.dataset.url),blocks=[...document.querySelectorAll('#scene .block')].filter(n=>n.segment?.url===tag.dataset.url),r=anchor?.getBoundingClientRect();return {url:tag.dataset.url,anchor:!!anchor,link:!!link,anchorX:r?r.x+r.width/2:null,firstX:blocks.length?Math.min(...blocks.map(n=>n.getBoundingClientRect().x)):null};});})()`);for(const a of anchors){assert.ok(a.anchor&&a.link,label+': page subject has a connector and anchor');assert.ok(a.firstX!==null&&Math.abs(a.anchorX-a.firstX)<.5,label+': anchor meets the page’s actual first activity '+a.url);}};
   const verifyTags=async(label,sessions)=>{const tags=await tagLayout(),urls=new Map(sessions.map(s=>[s.url,s])),viewport=await ev('innerWidth');assert.ok(tags.length>0,label+': folded ribbon has page subjects');for(const tag of tags){assert.ok(urls.has(tag.url),label+': tag belongs to a recorded page '+tag.url);const page=urls.get(tag.url);assert.ok(tag.icon,label+': every tag has a site icon');assert.ok(tag.title.includes(page.title),label+': full page title remains available');assert.ok(tag.label?.includes(page.title),label+': accessible name retains full title');assert.ok(tag.x>=0&&tag.x+tag.width<=viewport,label+': tag stays within viewport');}for(let i=0;i<tags.length;i++)for(let j=i+1;j<tags.length;j++){const a=tags[i],b=tags[j],overlapX=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x),overlapY=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);assert.ok(overlapX<.5||overlapY<.5,label+': visible page tags do not overlap');}return tags;};
-  const noGradients=async label=>assert.deepEqual(await ev(`(()=>{const bad=[];for(const n of document.querySelectorAll('body,body *'))for(const pseudo of [null,'::before','::after']){const css=getComputedStyle(n,pseudo);if(/gradient\\(/i.test(css.backgroundImage))bad.push(n.tagName+'#'+n.id+'.'+n.className+(pseudo||''));}return bad;})()`),[],label+': every surface uses a solid fill');
+  const noGradients=async label=>assert.deepEqual(await ev(`(()=>{const bad=[];for(const n of document.querySelectorAll('body,body *'))if(n.getClientRects().length)for(const pseudo of [null,'::before','::after']){const css=getComputedStyle(n,pseudo);if(/gradient\\(/i.test(css.backgroundImage))bad.push(n.tagName+'#'+n.id+'.'+n.className+(pseudo||''));}return bad;})()`),[],label+': visible dashboard surfaces use solid fills');
   const exactIntervals=async(sessions,label)=>{
     const actual=await ev(`(()=>{const plot=document.querySelector('#lanes').getBoundingClientRect();return {plotWidth:plot.width,state:traceSnapshot(),blocks:[...document.querySelectorAll('#scene .block')].map(n=>{const r=n.getBoundingClientRect();return {id:n.dataset.session,x:r.x-plot.x,width:r.width,hidden:n.hidden,tabIndex:n.tabIndex};})};})()`);
     assert.equal(actual.blocks.length,sessions.length,label+': every recorded interval remains present');
@@ -63,7 +61,14 @@ try{
   assert.equal(await ev('getComputedStyle(document.body).backgroundColor'),'rgb(239, 232, 220)');
   assert.equal(await ev('[...document.querySelectorAll(".sidebar,.summary,#ranking,#recent")].filter(n=>n.getBoundingClientRect().height>0&&getComputedStyle(n).visibility!=="hidden").length'),0);
   assert.equal(await ev('document.querySelector("#mode-label, #record-dot")'),null);
-  assert.deepEqual(await ev('[...document.querySelectorAll(".corner-tools > *")].map(n=>n.id)'),['day-search-open']);
+  assert.deepEqual(await ev('[...document.querySelectorAll(".corner-tools > *")].map(n=>n.id)'),['settings-button','theme-library-open','day-search-open']);
+  assert.ok(await ev('document.querySelector("#settings-button").getClientRects().length'), 'settings is visible with the calendar closed');
+  await click('#date-trigger');
+  await ev('document.querySelector("#settings-button").focus()');
+  await settings();
+  assert.equal(await ev('document.querySelector("#date-popover").hidden && document.querySelector("#settings-dialog").open'),true);
+  await closeSettings();
+  assert.equal(await ev('document.activeElement.id'),'settings-button','closing settings returns focus to the corner control');
   assert.equal(await ev('document.querySelectorAll("#scene .lane").length'),initial.pages);
   const demoSessions=await ev('(()=>{const ids=new Set([...document.querySelectorAll("#scene .block")].map(n=>n.dataset.session));return window.TRACE_DEMO.sessions.filter(s=>ids.has(s.id));})()');
   const initialTags=await verifyTags('1440 folded view',demoSessions);await verifyAnchors('1440 folded view');await exactIntervals(demoSessions,'initial folded view');await noGradients('folded view');
@@ -71,7 +76,7 @@ try{
   await ev(`(()=>{const n=[...document.querySelectorAll('#constellation .event-tag')].find(n=>n.dataset.url===${JSON.stringify(initialTags[0].url)}),r=n.getBoundingClientRect();n.dispatchEvent(new MouseEvent('mouseenter',{clientX:r.x+r.width/2,clientY:r.y+r.height/2}));})()`);assert.equal(await ev('document.querySelector("#tooltip").hidden'),false,'collapsed page tag exposes a tooltip');assert.equal(await ev('document.querySelector("#tooltip strong").textContent'),demoSessions.find(s=>s.url===initialTags[0].url).title,'collapsed tooltip retains the full page title');
   await ev(`(()=>{const n=[...document.querySelectorAll('#constellation .event-tag')].find(n=>n.dataset.url===${JSON.stringify(initialTags[0].url)});n.focus();n.click();})()`);await drawer(1);assert.deepEqual((await snapshot()).viewport,initial.viewport,'page detail leaves the main time range unchanged');assert.equal(await ev('document.querySelector(".detail-url").href'),initialTags[0].url);assert.equal(await ev('document.querySelector(".detail-title").textContent'),demoSessions.find(s=>s.url===initialTags[0].url).title);await click('#close-inspector');await drawer(0);assert.equal(await ev('document.activeElement.classList.contains("event-tag")'),true,'closed page detail returns focus to its tag');
   checks.push('solid fills, non-overlapping real page tags with icons and full titles, collapsed detail access');
-  assert.equal(await rememberBlocks(),initial.segments);await shot('trace-axis-main');checks.push('cream canvas, one main time axis, search-only corner');
+  assert.equal(await rememberBlocks(),initial.segments);await shot('trace-axis-main');checks.push('cream canvas, one main time axis, theme library and search');
   await ev('document.querySelector("#timeline-nav").focus()');
   await cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',text:'\r',unmodifiedText:'\r',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});await cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
   await click('#timeline-nav');await clickTime(Date.parse(demoSessions[0].start)+60000);await dragAxis(150);await pause(120);await stableViewport();
@@ -110,7 +115,7 @@ try{
   assert.ok(Math.abs(dst.six-28)<.001,'06:00 tick accounts for the repeated hour');
   await click('.event-tag:not([hidden])');await drawer(1);
   const dstLabel=await ev('document.querySelector(".detail-session").textContent');
-  assert.match(dstLabel,/01:50 UTC[−-]04:00/);assert.match(dstLabel,/01:10 UTC[−-]05:00/);assert.match(dstLabel,/20 分/);
+  assert.match(dstLabel,/01:50 UTC[−-]04:00/);assert.match(dstLabel,/01:10 UTC[−-]05:00/);assert.match(dstLabel,/20\s*min/);
   await click('#close-inspector');await cmd('Emulation.setTimezoneOverride',{timezoneId:'Asia/Shanghai'});
   checks.push('DST rollback preserves actual duration, positive width, local ticks and explicit time offsets');
   const denseStart=Date.parse('2026-11-06T01:00:00Z'),denseSessions=Array.from({length:80},(_,i)=>({id:'dense-'+i,url:'https://example.com/page-'+i,title:'Recorded page '+i+' — a complete title retained even when the visual label is shortened',start:new Date(denseStart+i*10000).toISOString(),end:new Date(denseStart+i*10000+5000).toISOString()}));

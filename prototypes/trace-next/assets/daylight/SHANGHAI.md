@@ -1,41 +1,45 @@
-# 上海书房 · 绘图记录
+# PageAgo 公寓书房
 
-胶囊使用内置 ImageGen 生成的上海书房、同机位的五种光照、闭帘图和透明虎斑猫图集。发布包中的 WebP 均在本地读取。
+时间轴下方是一间固定机位的公寓。豆包坐在电脑前打字，床边放着篮球和滑板。拖动时间刻度，可以在同一幅画里看见窗外天色、楼灯、布帘和室内光线随所选时刻变化。[书房渲染](../../daylight-room.js)
 
-## 白天底图
+构建脚本将以下 WebP 嵌入离线页和扩展包。[构建入口](../../build.py)
 
-形象参考为现有豆包。以下为实际生成提示词。
+| 文件 | 用途 |
+| --- | --- |
+| [apartment-day.webp](apartment-day.webp) | 固定机位的日间底图，包含床、窗景、琴、书架、书桌、人物、海报、徽章、篮球和滑板。 |
+| [apartment-floor.webp](apartment-floor.webp) | 按原画尺寸对齐的地板补图，保留木纹、地毯和家具脚下的接触阴影，供不同时刻的光源共用。 |
+| [apartment-window.webp](apartment-window.webp) | 用原图作参考补出的窗框、江景和两侧墙面，供布帘自由开合。 |
+| [curtain-linen.webp](curtain-linen.webp) | 浅色亚麻的织纹、软褶和下摆细节。根据所选时刻计算布料颜色和透光度。 |
+| [apartment-badges.webp](apartment-badges.webp) | 右墙的木框、软木和 20 枚兴趣徽章。徽面使用个人主页的原始图案，整块展示板随室内光照变化。 |
+| [shanghai-cat.webp](shanghai-cat.webp) | 橘猫的六格透明图集，按选中时刻取姿势并放在房间的对应位置。 |
 
-Create one full-bleed rectangular production background plate for an immersive small pixel-art animation. LANDSCAPE cinematic panoramic Shanghai study, keep illuminated details legible at 270 pixels wide. Roughly 1.86:1 aspect ratio. Use reference image ONLY for Doubao's black hair, Chinese appearance and olive green jacket. REDESIGN his proportions completely as a naturally proportioned school-age child with realistic small head, normal eyes, normal length arms and legs, head about one fifth of height. He is a quiet small figure IN an architectural interior, not a character portrait. A beautifully composed, modern, sophisticated indie pixel-art film still, painstakingly hand-clustered square pixels with readable large graphic silhouettes, like an architectural illustration printed in 1990s Japanese pixel graphics. Restrained mode, clean surfaces, observed anatomy and scale, larger light/shadow shapes, muted mineral blue/pale concrete/walnut/pale mint. Fixed straight-on-ish eye-level wide shot, no dramatic perspective or barrel distortion. Upper LEFT entire 45% of canvas contains a large clean rectangular picture window; no central window mullion, window reveals the Oriental Pearl Tower across the Huangpu River, iconic skinny silver needle with TWO unmistakable CRIMSON RED spheres of unequal size attached to central mast with base legs, both visible on the left in daytime. Alongside it a few differently shaped Shanghai skyscrapers: tapering twisting Shanghai Tower, Shanghai World Financial Center with trapezoid top opening, lower stepped Jin Mao Tower. Distinct silhouettes in blue daylight above river, real architecture, no garbled proliferation. A pair of slim muted blue-grey linen curtains gathered OPEN at each side of window, rectangular curtain rail just above. Window clear opening approx x=7%-48%, y=10%-65%, landmark center around x=23%, fully visible within safe margins for UI capsule later. In right half, at x≈57%, Doubao sits on a normal sized charcoal ergonomic chair, 3/4 back and slight profile looking RIGHT into wide thin-bezel 16:9 contemporary flat display. Active hands placed on low profile keyboard on walnut writing desk. A refined slim articulated aluminum LED task lamp with small horizontal bar head sits at far side of monitor. Room furnishings feel recent and considered. Monitor already displays subtle small colored horizontal lines of code in a dark editor (no readable words). Minimal framed graphic on right wall with the mathematical symbol '√3'. Inside right foreground floor, small unoccupied woven oval mat around x=70%, y=88%, for a cat layer added later. Sunlit FREE visible wooden floor below window x=25% y=86% to mat; do NOT draw any cat or other animal. Steady room geometry across entire frame, atmospheric vivid daylight, sky cyan, delicate morning shadows, all curtains open. Professional art direction. This is the FLAT artwork only. No capsule, no button, no water lens, no UI, no frame or margins, no vignette, no black bars, no oversized heads, no chibi, no cartoon eyes, no toy proportions, no cartoon outlines, no anime closeup, no old CRT, no overly detailed noisy city.
+日间的直射光透过窗户落到地板上，太阳的方向决定光斑的位置、进深和家具的投影。18:20 后直射光消失，台灯照亮桌面，屏幕的冷光映在手和脸上，楼灯透过合拢的帘布。时间轴拖动和独立预览播放时，光照使用连续时间。[窗光与投影](../../daylight-sun.js) · [布帘](../../daylight-curtains.js)
 
-## 光照变体
+停在某一刻时，书房保留该时刻的光线，只更新双手敲键的小片画面。手指沿用原画，在按键之间有短暂停顿。启用系统的减弱动态效果偏好时，双手保持静止。[打字动作](../../daylight-typing.js)
 
-每张变体使用白天底图，按顺序拼接以下通用提示词及该时段的描述。
+在仓库根目录运行 `python prototypes/trace-next/experiments/build-study-film.py`，打开生成的 `output/study-motion/one-day.html`，即可单独查看这间书房一天里的光线，或拖到某个时刻细看。[预览构建脚本](../../experiments/build-study-film.py)
 
-EDIT THIS EXACT PIXEL ART PLATE AS A FILM COLORIST. Output single full-bleed image at identical 1.86:1 aspect, same camera and precisely registered pixel geometry as input. We will dissolve between the two so keep every EDGE in place. Retain the specific naturally proportioned short dark-haired person in olive jacket already seated typing on the right, same joint geometry, the ultra-thin monitor and full array of tiny code lines, articulated bar lamp, books, floor and round woven mat. Keep the unobscured Shanghai skyline including the exact Pearl Tower and two spheres and all building edges in exact same positions. Keep both blue curtains TIED WIDE OPEN with the same shapes as input. Preserve the discreet √3 art on the right. Treat architecture as a locked animation cel; change only the light passing over stationary surfaces, the sky, water reflections and the emitted glow of windows and fixtures. Natural architectural pixel-painting with crisp restrained pixel clusters, no new people, props, CAT, particles or lettering. No lens, no UI, no border.
+## 书和徽章
 
-### dawn
+个人网站的兴趣栏列有《百年孤独》《天使的愤怒》《萤火虫小巷》和《人间失格》。架子上另选马尔克斯的《霍乱时期的爱情》作相关读物。《百年孤独》的正面封面取自个人网站，书脊标题随底图排入书架。[个人网站的兴趣栏](https://xxxia-art.github.io/#interests) · [个人网站书封](https://xxxia-art.github.io/assets/interests/books/100-years-solitude.jpg)
 
-Early morning before sun clears skyline, delicate apricot-pink eastern sky with soft mist-blue at top. Pearl Tower's lacquered spheres catch subdued carmine. Fine pastel reflections in the river. Urban windows mostly dark. Pale warm light slips horizontally onto the wood floor, interior quiet lavender-gray, screen a small cool lamp of light. Silver LED desk lamp switched OFF.
+右墙采用个人主页「Things I Like」的 20 枚图案。上排是东南大学国旗护卫队、GitHub、VS Code、Obsidian、ChatGPT、Claude 和 Codex。中排是 Edge、飞书、Kimi、MiMo、Clash Verge 和 ROG。下排是 Apple Music、哔哩哔哩、BIGBANG、EXO、adidas、COROS 和 VALORANT。顾及小尺寸显示，分为错开半枚的三排。Edge 图标原文件署名 SVGStack。[个人主页徽章墙](https://xxxia-art.github.io/#badge-wall) · [主页图案清单](https://xxxia-art.github.io/data/site-content.js) · [Edge 图标原文件](https://xxxia-art.github.io/assets/badges/edge.svg) · [SVGStack](https://svgstack.com/)
 
-### golden
+木框与空白底托通过内置 ImageGen 参照既有书房绘制。制作提示为「正视、横向约 2:1 的胡桃木细框与蜂蜜色软木；三排错列，7、6、7 枚暖象牙色哑光珐琅底托；窗光从左上照入；透明背景」。徽面以个人主页图标单独合成，展示板随书房打包，可离线显示。
 
-Late golden hour Shanghai, about 17:40, sunlight warm amber, peach-orange and dusty watermelon sky, longer long warm angled window light and cool plum shadows across the floor. Oriental Pearl red/orange red spheres and silver legs visible. Windows in a handful of lower offices beginning to glow, no fully lit wall of towers yet. River catches copper and rose bands. Beautiful cinematic real-world evening lighting, subdued inside. Designer LED bar underglow just beginning.
+## 电影海报与发布
 
-### blue
+床头和左窗之间的墙面按用户提供的小红书实拍图排成六列，列宽随海报数量变化，中央两列最长。纸张按原始比例贴墙，相邻海报间露出窄缝。墙上一共 19 部 2024–2026 年影片，每部各一张。
 
-Blue hour around 19:10; afterglow at horizon below clear cobalt violet sky. Skyline architectural silhouettes still sharp in blue, in the buildings many individual floors and suites glowing warm champagne or cool blue-white in distinct patterns, not random fairy lights in the sky. Oriental Pearl spheres turn warm rosy magenta and antenna softly illuminated, tower visible as its original silhouette. Thin water reflections accurately aligned with their buildings in the river. Interior soft violet blue, modern LED desk lamp visibly on, small buttery pool of light on desk, monitor glows softly, natural skin tone correct. No sun or shafts of sunlight on floor.
+以下按墙面从左到右、每列从上到下列出。链接指向实际取图的片方、发行方或院线；小红书公开搜索未能核实具体笔记。
 
-### night
+| 列 | 影片及海报来源 |
+| --- | --- |
+| 1 | [《超人》](https://www.warnerbros.com/movies/superman) · [《南京照相馆》](https://www.eventcinemas.co.nz/Movie/Dead-To-Rights) |
+| 2 | [《猫猫的奇幻漂流》](https://www.janusfilms.com/films/2235) · [《罪人》](https://www.warnerbros.com/movies/sinners) · [《寒战1994》](https://www.eventcinemas.co.nz/Movie/Cold-War-1994) |
+| 3 | [《碟中谍8：最终清算》](https://www.paramount.com/movies/mission-impossible-the-final-reckoning) · [《F1：狂飙飞车》](https://www.warnerbros.com/movies/f1) · [《长安的荔枝》](https://cmc-pictures.com/the-lychee-road/) · [《链锯人 剧场版：蕾塞篇》](https://www.sonypictures.com/movies/chainsawmanthemovierezearc) |
+| 4 | [《罗小黑战记2》](https://gkids.com/films/the-legend-of-hei-2/) · [《飞驰人生3》](https://www.eventcinemas.co.nz/Movie/Pegasus-3) · [《神奇四侠：初露锋芒》](https://movies.disney.com/the-fantastic-four-first-steps) · [《哪吒之魔童闹海》](https://a24films.com/films/ne-zha-2) |
+| 5 | [《浪浪山小妖怪》](https://cmc-pictures.com/nobody/) · [《镖人：风起大漠》](https://wellgousa.com/films/blades-of-the-guardians) · [《疯狂动物城2》](https://movies.disney.com/zootopia-2) |
+| 6 | [《一战再战》](https://www.warnerbros.com/movies/one-battle-after-another) · [《鬼灭之刃：无限城篇》](https://demonslayer-anime.com/infinitycastle/) · [《荒野机器人》](https://www.universalpicturesathome.com/movies/the-wild-robot) |
 
-Late night Shanghai, curtains still fully open to the spectacular night city. Sky deep midnight ink, no sunset or daytime shafts, geometric dark buildings lit in irregular small rectangular gold, white and cool blue office windows. Red-pink illuminated spheres of Oriental Pearl tower at identical positions, luminous slender mast extending above them. Two or three subdued red and pearl river reflections. Inside is an intimate study of charcoal/slate shadows, warm desk lamp is visibly lit with a narrow warm ivory LED bar underside shining on hands, keyboard and walnut desk, distinct and readable character and sleeping MAT (still NO CAT) in quiet reflected room light. Do NOT crush shadow values to black. Shadows restrained, diffuse floor light, room retains its form. Same saturated-realistic pixel style.
-
-## 闭帘图
-
-参考图为开帘夜景。
-
-Edit this exact Shanghai study night illustration as one matching animation production plate. Precisely preserve camera, full image dimensions and proportions, every pixel of the room outside the left window, including the seated boy, modern monitor and lamp, floor mat, lighting and furniture. Single requested scene change: the pair of blue-gray linen curtains on the LEFT half of the picture are now drawn fully CLOSED across the entire window. Untie the two existing gathered panels and bring their inside edges all the way together to form a fine vertical seam at x approximately 25% of the FULL image width, midway across the window. Keep both ends on the same rail (x .006 to .496, y .022) and the fabric's existing lower hem at y .60 above the sill. Cool muted nighttime steel-blue linen, realistic long vertical folds expressed with economical pixel clusters, just a faint seam, no gap, no view of sky, city, river, lightbulbs or tower through the thick opaque textile. On the sill the same trailing potted plant, leaves, books stay visible IN FRONT of the closed fabric and EXACTLY in their original position. The wall, floor, chair, seated person, display, lamp, picture, mat all exactly identical to input with lamp still lit. Same mature architectural pixel art and natural proportions. No cat. No text changes. Wide single artwork only, no borders or glass.
-
-## 虎斑猫动作图集
-
-Production animation sprite atlas for a sophisticated naturalistic contemporary pixel-art apartment diorama. EXACT six isolated full-body poses of ONE completely consistent sleek adult short-haired domestic mackerel tabby cat. Landscape canvas 3 columns by 2 rows, each cell equally sized, strictly separate, centered, huge transparent gutters around each complete cat. Transparent background. Camera at the side, slightly elevated to see a little of the cat's back, all cats facing RIGHT. Fixed scale within all cells. Amber / cinnamon brown coat with muted dark grey stripes, pale cream muzzle, little cream chest, olive-brown eyes. Long flexible tapering tail and realistic adult feline bone structure and gait. Head is appropriately SMALL, 1/4 of back excluding tail, slender legs, realistic paws. Fine hand-placed crisp square pixels like a restrained 1990s architectural adventure game; form is made from large clean pixel clusters and 7 muted shades. No cartoon outline around the entire animal. Warm directional ambient indoor window light from upper left. Pixel size consistent, about 40 real square pixels high per standing cat, scaled up crisply. A readable silhouette at tiny scale. Row 1 col 1: after waking, cat stretches forward with front paws reaching far right, chest lowered, straight hind legs, rear high and tail up. Row 1 col 2: seated, alert, erect, looking slightly UP and right, tail wrapped against body. Row 1 col 3: side-on walk to the right, near foreleg stretched forward, opposite hindleg forward, tail raised. Row 2 col 1: same cat, second right-walking stride with opposite near foreleg moving back and next hind leg swinging through. Row 2 col 2: cat lowering onto its shelf, head nearer to ground, body low, tucking its paws. Row 2 col 3: curled into a compact oval, head tucked into tail on right side, eyes closed, little ear just visible, genuinely asleep. Conceive six frames of the SAME realistically proportioned small domestic cat. View is consistent and the anatomy and fur pattern are consistent. No pedestal or ground, NO shadows outside silhouettes, NO room, NO grid lines, NO labels or letters or numbers, no accessories, no enlarged eyes, no thought bubbles; every space between cat silhouettes is actual transparent alpha. Each separate pose fully inside its own cell.
+海报的公开再分发授权尚待确认。公开分发含第三方海报、书封或徽标的场景前，请核对相应使用权。署名和来源链接用于追溯素材。

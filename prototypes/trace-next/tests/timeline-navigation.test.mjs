@@ -173,8 +173,6 @@ try{
   };
   const settings=async()=>{
     if(await ev('document.querySelector("#settings-dialog").open'))return;
-    await click('#date-trigger');
-    assert.ok(await ev('document.querySelector("#date-popover #settings-button").getClientRects().length'), 'settings is visible in the date picker');
     await click('#settings-button');
   };
   const closeSettings=async()=>{if(await ev('document.querySelector("#settings-dialog").open'))await click('#close-dialog');};
@@ -402,6 +400,24 @@ try{
   assert.ok(reduced.zoom>1);await drag('#timeline-nav',80);assert.equal((await snapshot()).overflowOpen,false);
   await focus('#timeline-nav');await key('Home','Home',36);assert.equal((await snapshot()).zoom,1,'reduced-motion Home resets immediately');
   checks.push('reduced-motion zoom/reset is immediate and horizontal drag remains available');
+
+  await cmd('Emulation.setDeviceMetricsOverride', {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
+  const studyLayout = await ev(`(async () => {
+    const artwork = new Image();
+    artwork.src = window.TRACE_DAYLIGHT_IMAGES.day;
+    await artwork.decode();
+    const box = document.getElementById('daylight-room').getBoundingClientRect();
+    const dial = document.getElementById('hour-dial').getBoundingClientRect();
+    return {
+      height: Math.round(box.height),
+      nativeAspect: Math.abs(box.width - box.height * artwork.naturalWidth / artwork.naturalHeight) <= 1,
+      centered: Math.abs((box.left + box.right - dial.left - dial.right) / 2) <= 1,
+      belowDial: box.top >= dial.bottom
+    };
+  })()`);
+  assert.deepEqual(studyLayout, {height: 162, nativeAspect: true, centered: true, belowDial: true},
+    'the study fits its artwork at the original desktop height and stays centered below the dial');
+  await cmd('Emulation.setDeviceMetricsOverride', {width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false});
 
   await cmd('Emulation.setTimezoneOverride',{timezoneId:'America/New_York'});
   const dstSessions=[{id:'navigation-dst',url:'https://example.com/dst',title:'Synthetic clock rollback',start:'2026-11-01T05:50:00Z',end:'2026-11-01T06:10:00Z'}];
@@ -745,6 +761,79 @@ try{
   await mouse('mouseMoved',{x:8,y:8});
   await until(()=>ev('document.querySelector("#time-probe").hidden'),'probe hides after leaving empty ruler');
   checks.push('empty days show the local clock only while hovering, including midnight endpoints; DST, pan and zoom retain time accuracy');
+
+  // Every painted strip must remain inside its own pointer row after vertical scaling.
+  const simultaneous = Array.from({length: 6}, (_, i) =>
+    visit('stack-' + i, 'https://github.com/example/stack-' + i, 'Reading ' + i, '11:45', '12:15'));
+  await click('#theme-library-open');
+  await click('.theme-library-card[data-theme="cyberpunk"]');
+  await click('#theme-library-apply');
+  await importData({schema: 'trace.v1', source: 'synthetic-demo', sessions: simultaneous}, 'cyberpunk-stack');
+  await until(async () => (await snapshot()).segments === simultaneous.length, 'overlapping visits loaded');
+  for (const session of simultaneous) {
+    await hoverPaint(await point(blockSelector(session.id)), session.title);
+    await assertPageTip(session);
+  }
+  checks.push('each of six simultaneous cyberpunk strips probes its own visit at its visible centre');
+  await cmd('Emulation.setEmulatedMedia', {features: [{name: 'prefers-contrast', value: 'more'}]});
+  assert.ok(await ev(`(() => {
+    const block = document.querySelector('.lane:not(.site-highlighted) .block:not(.visit-selected)');
+    const style = getComputedStyle(block);
+    return style.outlineStyle === 'none' || parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset) <= 0;
+  })()`), 'high-contrast edges stay inside the true duration of an ordinary cyberpunk visit');
+
+  // Moving from a short tooltip near midnight to a long title must measure
+  // the new text at its final width, independent of the previous left edge.
+  await cmd('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
+  const longTitle = 'Maintenance log: changing reflections and legibility in the tower bridge under side light. '.repeat(4).trim();
+  const edgeTitles = [
+    visit('long', 'https://example.org/neutral/en', longTitle, '11:00', '11:01'),
+    visit('edge', 'https://notion.so/neutral/right', '夜班', '23:05', '23:06')
+  ];
+  await importData({schema: 'trace.v1', source: 'synthetic-demo', sessions: edgeTitles}, 'edge-titles');
+  const edgeTag = '.event-tag[data-url$="/neutral/right"]';
+  await focus(edgeTag);
+  await mouse('mouseMoved', await point(edgeTag));
+  await key('Tab', 'Tab', 9, {modifiers: 8});
+  const plate = await ev(`(() => {
+    const tag = document.querySelector('.event-tag:focus-visible');
+    if (!tag) return null;
+    const tooltip = document.querySelector('#tooltip');
+    const box = tooltip.getBoundingClientRect(), button = tag.getBoundingClientRect();
+    return {
+      height: button.height, title: tag.title, label: tag.getAttribute('aria-label'),
+      tipTitle: tooltip.hidden ? null : tooltip.querySelector('strong')?.textContent,
+      inView: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
+      gap: Math.max(button.top - box.bottom, box.top - button.bottom)
+    };
+  })()`);
+  assert.ok(plate, 'Shift+Tab focuses a visible cyberpunk title button');
+  assert.equal(plate.title, longTitle);
+  assert.equal(plate.height, 32);
+  assert.ok(plate.label.includes(plate.title));
+  assert.equal(plate.tipTitle, plate.title, 'focus exposes the full title');
+  assert.ok(plate.inView, 'keyboard tooltip fits the viewport');
+  // Allow half a CSS pixel for subpixel rounding in browser geometry.
+  assert.ok(plate.gap >= 7.5, 'keyboard tooltip leaves an eight-pixel gap around the title button');
+  checks.push('Tab exposes the full page title without covering its focused plate');
+
+  await cmd('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
+  await mouse('mouseMoved', {x: 8, y: 8});
+  await ev(`(() => {
+    const tags = [...document.querySelectorAll('.event-tag:not([hidden])')];
+    const frames = tags.map(tag => getComputedStyle(tag).borderImage);
+    const textured = tags.every(tag => getComputedStyle(tag).borderImageSource !== 'none');
+    // The dashboard's existing click handler captures the outgoing labels first.
+    document.querySelector('#date-previous').addEventListener('click', () => {
+      const copies = [...document.querySelectorAll('.date-motion-departure .date-copy-event-tag')];
+      window.__plateTransfer = {count: copies.length, textured,
+        intact: copies.length === frames.length && copies.every((copy, i) => getComputedStyle(copy).borderImage === frames[i])};
+    }, {once: true});
+  })()`);
+  await click('#date-previous');
+  assert.deepEqual(await ev('window.__plateTransfer'), {count: edgeTitles.length, textured: true, intact: true},
+    'the first outgoing frame preserves every visible plate image, slice and width');
+  checks.push('date navigation carries each cyberpunk plate material into its first outgoing frame');
   assert.deepEqual(errors,[]);assert.deepEqual(network.filter(url=>/^https?:/i.test(url)),[]);
   checks.push('no browser script errors or remote requests');
   fs.writeFileSync(path.join(output,'trace-navigation-qa.json'),JSON.stringify({passed:true,checks,errors,remoteRequests:[]},null,2));

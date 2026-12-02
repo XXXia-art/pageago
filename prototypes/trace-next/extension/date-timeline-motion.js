@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const STYLE = ['display','position','left','right','top','bottom','width','height','min-width','max-width',
-    'box-sizing','padding','margin','border','border-radius','background','box-shadow','color','font-family',
+    'box-sizing','padding','margin','border','border-image','border-radius','background','box-shadow','color','font-family',
     'font-size','font-weight','font-style','line-height','letter-spacing','text-align','white-space','overflow',
     'text-overflow','vertical-align','align-items','justify-content','flex-direction','flex-shrink','flex-basis',
     'gap','object-fit','transform','translate','transform-origin','clip-path','z-index','opacity','fill','stroke',

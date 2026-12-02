@@ -32,40 +32,47 @@
     return t * t * (3 - 2 * t);
   }
 
-  function prepareCel(ctx, atlas, index, minute, twitchEar) {
-    let canvas = layers.get(atlas);
-    if (!canvas) {
-      canvas = ctx.canvas.ownerDocument.createElement('canvas');
+  function prepareCel(ctx, atlas, index, minute) {
+    let cached = layers.get(atlas);
+    if (!cached) {
+      const canvas = ctx.canvas.ownerDocument.createElement('canvas');
       canvas.width = cellWidth;
       canvas.height = cellHeight;
-      layers.set(atlas, canvas);
+      cached = {canvas};
+      layers.set(atlas, cached);
     }
+    const {canvas} = cached;
+    const lightMinute = Math.floor(minute);
+    if (cached.index === index && cached.minute === lightMinute) return canvas;
+    cached.index = index;
+    cached.minute = lightMinute;
     const layer = canvas.getContext('2d');
     layer.clearRect(0, 0, cellWidth, cellHeight);
     const sx = index % 3 * cellWidth, sy = Math.floor(index / 3) * cellHeight;
     layer.drawImage(atlas, sx, sy, cellWidth, cellHeight, 0, 0, cellWidth, cellHeight);
-    if (twitchEar) {
-      // Clip only the tips of the seated ears. The paws stay planted.
-      layer.clearRect(52, 12, 12, 6);
-      layer.drawImage(atlas, sx + 52, sy + 12, 12, 6, 51, 13, 12, 6);
-    }
-    const night = 1 - smooth(315, 425, minute) + smooth(1065, 1270, minute);
-    const amber = smooth(912, 1030, minute) * (1 - smooth(1080, 1185, minute));
+    const dusk = 1 - smooth(315, 430, lightMinute) + smooth(1055, 1150, lightMinute);
+    const night = 1 - smooth(300, 390, lightMinute) + smooth(1150, 1250, lightMinute);
+    const amber = smooth(912, 1030, lightMinute) * (1 - smooth(1080, 1185, lightMinute));
     layer.globalCompositeOperation = 'source-atop';
     if (amber) {
       layer.fillStyle = `rgba(224, 140, 83, ${amber * .21})`;
       layer.fillRect(0, 0, cellWidth, cellHeight);
     }
-    if (night) {
-      // A little warm fur remains legible in the desk lamp's reflected light.
-      layer.fillStyle = `rgba(44, 47, 76, ${night * .46})`;
+    if (dusk) {
+      // The cat shares the floor's cool ambient light. On the woven mat,
+      // a little warm spill reaches the top of its coat from the desk.
+      const strength = dusk * .48 + night * .33;
+      const shade = layer.createLinearGradient(0, 15, 0, feet);
+      shade.addColorStop(0, `rgba(33, 27, 29, ${strength * .94})`);
+      shade.addColorStop(1, `rgba(12, 14, 22, ${strength})`);
+      layer.fillStyle = shade;
       layer.fillRect(0, 0, cellWidth, cellHeight);
     }
     layer.globalCompositeOperation = 'source-over';
     return canvas;
   }
 
-  function draw(ctx, atlas, minute, beat, placement) {
+  function poseAt(ctx, atlas, minute, placement) {
     if (!atlas?.naturalWidth || !placement?.height) return;
     minute = Math.max(0, Math.min(1440, minute));
     const i = cues.findIndex(cue => minute <= cue.end);
@@ -82,26 +89,27 @@
     let index = cel[cue.pose];
     if (cue.pose === 'walk') {
       const distance = Math.abs(along - cue.from) * Math.hypot(bx - wx, by - wy);
-      const step = Math.floor(distance / (placement.height * .24) + beat);
+      const step = Math.floor(distance / (placement.height * .24));
       index = step % 2 ? cel.walkB : cel.walkA;
     }
-    const twitchEar = cue.pose === 'sit' && beat > 0 && beat % 23 === 9;
-    const frame = prepareCel(ctx, atlas, index, minute, twitchEar);
-    // Measured in atlas pixels before scaling; breathing expands the ribcage
-    // by about one pixel while the curled body stays in contact with the mat.
-    const breath = cue.pose === 'sleep' && beat ? 1 + .034 * Math.sin(beat * .44) : 1;
+    return {x, y, scale, facing:cue.facing, pose:cue.pose, image:prepareCel(ctx, atlas, index, minute)};
+  }
+
+  function draw(ctx, cat) {
+    if (!cat) return;
+    const {x, y, scale, facing, pose, image} = cat;
     ctx.save();
     ctx.translate(x, y);
     ctx.fillStyle = 'rgba(24, 24, 34, .19)';
     ctx.beginPath();
-    ctx.ellipse(0, -scale, (cue.pose === 'walk' ? 28 : 18) * scale,
+    ctx.ellipse(0, -scale, (pose === 'walk' ? 28 : 18) * scale,
       2.2 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.scale(cue.facing * scale, scale * breath);
+    ctx.scale(facing * scale, scale);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(frame, -cellWidth / 2, -feet);
+    ctx.drawImage(image, -cellWidth / 2, -feet);
     ctx.restore();
   }
 
-  window.TraceDaylightCat = Object.freeze({draw});
+  window.TraceDaylightCat = Object.freeze({poseAt, draw});
 })();

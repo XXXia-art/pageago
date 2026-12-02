@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light">
+  <title>书房的一天 · PageAgo</title>
+  <style>
+    * { box-sizing: border-box }
+    :root { font: 15px/1.4 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; color: #443d32; background: #efe8dc }
+    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center }
+    main { width: min(1120px,calc((100svh - 100px) * 2.403),calc(100% - 48px)); margin: 28px auto }
+    canvas { display: block; width: 100%; aspect-ratio: 1944 / 809; border-radius: 9px; background: #e6ddcf }
+    .controls { display: flex; gap: 16px; align-items: center; margin-top: 12px; min-height: 44px }
+    button, select { font: inherit; color: inherit; cursor: pointer }
+    button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 112px; min-height: 40px; background: #e4dbcd; border: 0; border-radius: 7px }
+    button:hover, select:hover { background-color: #dfd5c5 }
+    button:disabled { opacity: .65; cursor: wait }
+    .glyph { display: inline-grid; place-items: center; width: 15px; font-size: 12px }
+    output { min-width: 3.2em; font-weight: 600; font-variant-numeric: tabular-nums }
+    input { min-width: 70px; flex: 1; accent-color: #766a56; cursor: pointer; margin: 0; height: 34px }
+    select { border: 0; background: transparent; border-radius: 5px; min-height: 38px; padding: 4px }
+    :focus-visible { outline: 2px solid #766a56; outline-offset: 3px }
+    #error { margin: 12px 0 0; color: #813a28 }
+    @media(max-width: 620px) {
+      main { width: calc(100% - 20px) }
+      .controls { display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px; row-gap: 2px; margin-top: 5px }
+      input { grid-column: 1 / -1; grid-row: 1; width: 100% }
+      output { justify-self: center }
+      button { min-width: 104px }
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="书房的一天">
+    <canvas id="room" width="1944" height="809" role="img" aria-label="豆包坐在书桌前，窗外天色和室内光线随时间变化"></canvas>
+    <div class="controls">
+      <button id="play" type="button" disabled><span class="glyph" aria-hidden="true">▶</span><span class="verb">播放光影</span></button>
+      <output id="time" for="minute" aria-live="off">09:00</output>
+      <input id="minute" type="range" min="0" max="1440" step="1" value="540" aria-label="全天时间" aria-valuetext="09:00">
+      <select id="daypart" aria-label="选择时段">
+        <option value="">选择时段</option>
+        <option value="390">06:30 · 清晨</option>
+        <option value="720">12:00 · 正午</option>
+        <option value="1050">17:30 · 夕照</option>
+        <option value="1140">19:00 · 暮色</option>
+        <option value="1380">23:00 · 深夜</option>
+      </select>
+    </div>
+    <p id="error" role="alert" hidden>书房画面未能加载，请重新打开这份预览。</p>
+  </main>
+  <!-- STUDY SCRIPTS -->
+  <script>
+  (() => {
+    'use strict';
+    const canvas = document.querySelector('#room'), slider = document.querySelector('#minute');
+    const button = document.querySelector('#play'), daypart = document.querySelector('#daypart');
+    const time = document.querySelector('#time'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const room = TraceDaylightRoom.create({canvas});
+    const duration = 112, day = 1440;
+    let minute = 0, frame = 0, lastTick = null, shown = -1, playing = false, ready = false;
+    function renderMinute(next) {
+      minute = Math.min(day, Math.max(0,next));
+      room.setMinute(minute);
+      const whole = Math.floor(minute);
+      if (shown === whole) return;
+      shown = whole;
+      const stamp = String(Math.floor(whole/60)).padStart(2,'0') + ':' + String(whole%60).padStart(2,'0');
+      if (time.textContent !== stamp) time.textContent = stamp;
+      if (slider.valueAsNumber !== whole) slider.value = whole;
+      slider.setAttribute('aria-valuetext',stamp);
+    }
+    function seek(next) {
+      renderMinute(next);
+      lastTick = null;
+    }
+    function labelButton() {
+      button.querySelector('.glyph').textContent = playing ? 'Ⅱ' : '▶';
+      button.querySelector('.verb').textContent = playing ? '停在这一刻' : minute === day ? '从头播放' : '播放光影';
+    }
+    function pause() {
+      cancelAnimationFrame(frame);
+      playing = false;
+      lastTick = null;
+      labelButton();
+    }
+    function tick(now) {
+      if (!playing) return;
+      if (lastTick !== null) renderMinute(minute + (now-lastTick) * day / (1000 * duration));
+      lastTick = now;
+      if (minute >= day) {
+        pause();
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    function play() {
+      if (!ready || playing || document.hidden) return;
+      if (minute === day) seek(0);
+      playing = true;
+      labelButton();
+      frame = requestAnimationFrame(tick);
+    }
+    button.addEventListener('click', () => playing ? pause() : play());
+    slider.addEventListener('input', () => { seek(slider.valueAsNumber); pause(); });
+    daypart.addEventListener('change', () => {
+      if (!daypart.value) return;
+      seek(Number(daypart.value));
+      pause();
+      daypart.value = '';
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+    reduced.addEventListener('change', () => { if (reduced.matches) pause(); });
+    const watcher = new MutationObserver(() => {
+      const state = canvas.dataset.daylightReady;
+      if (state === 'true') {
+        ready = true;
+        button.disabled = false;
+        watcher.disconnect();
+        labelButton();
+      } else if (state === 'error') {
+        watcher.disconnect();
+        document.querySelector('#error').hidden = false;
+      }
+    });
+    watcher.observe(canvas, {attributes:true, attributeFilter:['data-daylight-ready']});
+    seek(slider.valueAsNumber);
+    window.addEventListener('pagehide', e => { pause(); if (!e.persisted) room.dispose(); });
+  })();
+  </script>
+</body>
+</html>

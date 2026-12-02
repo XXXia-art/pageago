@@ -12,7 +12,7 @@
   function create({root,today,onChange,onOpen=()=>{}}){
     let selected='',month='',focusDay='',open=false;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    let capsule=null;
+    let capsule=null, calendarTimer;
     const previous=make('button','date-step'),trigger=make('button','date-trigger'),next=make('button','date-step');
     previous.id='date-previous';previous.setAttribute('aria-label','前一天');const previousFace=make('span','date-step-face');previousFace.append(icon('back'));previous.append(previousFace);
     next.id='date-next';next.setAttribute('aria-label','后一天');const nextFace=make('span','date-step-face');nextFace.append(icon('next'));next.append(nextFace);
@@ -28,9 +28,7 @@
     const weekdays=make('div','calendar-weekdays');weekdays.setAttribute('aria-hidden','true');for(const day of ['一','二','三','四','五','六','日'])weekdays.append(make('span','',day));
     const grid=make('div','calendar-days');grid.setAttribute('role','group');grid.setAttribute('aria-label','日期');
     const footer=make('div','calendar-footer'),goToday=make('button','','今天'),closeButton=make('button','','关闭');
-    const settings=make('button','','设置');
-    settings.id='settings-button';settings.setAttribute('aria-haspopup','dialog');settings.setAttribute('aria-controls','settings-dialog');
-    goToday.id='calendar-today';closeButton.id='calendar-close';footer.append(goToday,settings,closeButton);
+    goToday.id='calendar-today';closeButton.id='calendar-close';footer.append(goToday,closeButton);
     popup.append(header,weekdays,grid,footer);root.append(previous,trigger,next,popup);
     try{capsule=window.TraceDateCapsuleThree?.create({host:trigger})||null;}catch{}
     if(!capsule)trigger.dataset.renderer='fallback';
@@ -41,17 +39,39 @@
       popup.style.left=Math.max(margin,Math.min(innerWidth-margin-width,r.left))+'px';
       popup.style.top=Math.max(margin,Math.min(innerHeight-margin-popup.offsetHeight,r.top-popup.offsetHeight-12))+'px';
     }
+    function updateCalendarAvailability(max) {
+      nextMonth.disabled = month >= monthOf(max);
+      for (const button of grid.children) {
+        const value = button.dataset.date;
+        if (value === max) button.setAttribute('aria-current','date');
+        else button.removeAttribute('aria-current');
+        button.disabled = value > max;
+        button.tabIndex = value === focusDay && !button.disabled ? 0 : -1;
+      }
+    }
+    function updateDateAvailability() {
+      const max = today();
+      next.disabled = !selected || selected >= max;
+      if (open) updateCalendarAvailability(max);
+    }
+    function scheduleCalendarUpdate() {
+      clearTimeout(calendarTimer);
+      const now = Date.now();
+      updateDateAvailability();
+      const midnight = new Date(now).setHours(24,0,0,0);
+      calendarTimer = setTimeout(scheduleCalendarUpdate, Math.max(1,midnight-now));
+    }
     function renderCalendar(focus=false){
-      const d=parse(month),max=today();monthLabel.textContent=`${d.getFullYear()}年${d.getMonth()+1}月`;
-      nextMonth.disabled=month>=monthOf(max);grid.replaceChildren();
+      const d=parse(month);monthLabel.textContent=`${d.getFullYear()}年${d.getMonth()+1}月`;
+      grid.replaceChildren();
       const first=shift(month,-((d.getDay()+6)%7));
       for(let i=0;i<42;i++){
         const value=shift(first,i),button=make('button','calendar-day',String(parse(value).getDate()));button.dataset.date=value;
         button.classList.toggle('outside-month',monthOf(value)!==month);button.classList.toggle('is-selected',value===selected);
-        button.setAttribute('aria-label',label(value));button.setAttribute('aria-pressed',value===selected);if(value===max)button.setAttribute('aria-current','date');
-        button.disabled=value>max;button.tabIndex=value===focusDay&&!button.disabled?0:-1;
+        button.setAttribute('aria-label',label(value));button.setAttribute('aria-pressed',value===selected);
         button.onclick=()=>choose(value);button.onfocus=()=>{focusDay=value;for(const n of grid.children)n.tabIndex=n===button?0:-1;};grid.append(button);
       }
+      updateCalendarAvailability(today());
       position();if(focus)grid.querySelector(`[data-date="${focusDay}"]`)?.focus({preventScroll:true});
     }
     function choose(value){if(value>today())return;close(open);onChange(value);}
@@ -68,7 +88,7 @@
         monthPart.textContent=values.month;dayPart.textContent=values.day;
         capsule?.update(values,{initial,monthChanged,direction,reduced:reduced.matches});if(open)close();
       }
-      trigger.setAttribute('aria-label',`${label(value)}，选择日期`);next.disabled=value>=today();
+      trigger.setAttribute('aria-label',`${label(value)}，选择日期`);updateDateAvailability();
     }
     previous.onclick=()=>choose(shift(selected,-1));next.onclick=()=>choose(shift(selected,1));trigger.onclick=show;
     prevMonth.onclick=()=>{month=monthOf(monthShift(month,-1));focusDay=month;renderCalendar();};
@@ -92,7 +112,11 @@
     addEventListener('pointerup',release);addEventListener('blur',release);
     trigger.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')capsule?.setPressed(true);});
     addEventListener('keyup',release);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){release();capsule?.finish();}});
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { release();capsule?.finish(); }
+      else scheduleCalendarUpdate();
+    });
+    scheduleCalendarUpdate();
     reduced.addEventListener('change',()=>{capsule?.update({month:monthPart.textContent,day:dayPart.textContent},{initial:true,reduced:reduced.matches});if(reduced.matches)popup.getAnimations().forEach(animation=>animation.finish());});
     return {update,close,isOpen:()=>open,snapshot:()=>capsule?.snapshot()||{backend:'fallback',revision:null,angles:[0,0,0],rolling:[false,false,false],values:{month:monthPart.textContent,day:dayPart.textContent},pressed:false}};
   }

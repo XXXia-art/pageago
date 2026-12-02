@@ -73,7 +73,7 @@ try {
   await dashboard.cmd('Page.navigate', { url: `chrome-extension://${id}/dashboard.html` });
   await until(() => dashboard.evaluate('typeof traceSnapshot === "function" && traceSnapshot().ready'));
   const send = message => dashboard.evaluate(`chrome.runtime.sendMessage(${JSON.stringify(message)})`);
-  const openSettings = () => dashboard.evaluate('if(!document.querySelector("#settings-dialog").open){document.querySelector("#date-trigger").click();document.querySelector("#date-popover #settings-button").click();}');
+  const openSettings = () => dashboard.evaluate('if(!document.querySelector("#settings-dialog").open){document.querySelector("#settings-button").click();}');
   const initial = await send({ type: 'trace:get' });
   assert.equal(initial.recording, false); assert.equal(initial.status, 'paused'); assert.deepEqual(initial.sessions, []);
   assert.equal(await dashboard.evaluate('traceSnapshot().segments'), 0);

@@ -6,15 +6,11 @@
 
 以 PC 端为主要使用场景，优先优化桌面信息密度、甘特图和鼠标键盘交互；移动端保留基本可用性。
 
-![PageAgo 示例手记](../docs/daytrace-preview.png)
-
 **[打开交互演示](../index.html)** · [示例数据](../examples/demo_history.json) · [Skill 使用说明](../skills/edge-learning-review/SKILL.md)
 
 **旧版活动区间原型**：参考 ActivityWatch 的连续活动区间，使用浅色界面、可展开的网站分组和逐网页横条。支持缩放、详情与离线保存。默认构建使用合成示例，也可使用 `build.py --input <本地 JSON> --output <HTML>` 生成个人快照；根目录 `activity.html` 可能包含个人记录，不用于发布。活动区间与真实访问点分别显示，访问点不推算停留时长。原型源文件在 `prototypes/activity-timeline/`，运行 `python prototypes/activity-timeline/build.py` 可重新生成；旧版访问点时间轴保持独立。
 
 旧版活动区间预览可直接打开根目录 `activity.html`。根目录 `Open-PageAgo.cmd` 现在打开新版浏览器活动时间轴。
-
-[访问点悬浮预览](../docs/daytrace-inspection.png) · [同站点网页分组](../docs/daytrace-page-outline.png) · [手机全天总览](../docs/daytrace-mobile.png)
 
 演示使用 27 次合成访问、11 个网页、8 个公开网站，不代表任何真实用户的活动。下载演示 HTML 后可直接双击体验，无需 Python 或服务器。
 下载整个项目后，直接双击根目录的 `index.html` 即可开始；用“导入”载入自己的 JSON。
@@ -64,7 +60,7 @@ python skills/edge-learning-review/scripts/learning_review.py run
 - 搜索标题、网址和域名；可组合关键词，如 `GitHub 文档`，顺序不限，同一网页需同时匹配所有词。支持固定 06:00–24:00 时间轴的缩放和访问详情。“显示”菜单提供网站/网页分组、排序、配置文件和跨度开关。
 - 放大后搜索会将画布外的命中访问移入可视区，保留倍率和输入焦点；清空或按 Esc 返回搜索前的阅读位置。
 - 搜索命中词在预览和详情中以浅暖色强调，便于从长标题、同站点网页清单和链接中定位内容。
-- 点击站名旁的小箭头，在甘特图内展开该站点的网页；子行显示网页标题，点击可查看记录。折叠后恢复网站概览，访问点始终保留且不重复。[查看展开效果](../docs/daytrace-expanded.png)。
+- 点击站名旁的小箭头，在甘特图内展开该站点的网页；子行显示网页标题，点击可查看记录。折叠后恢复网站概览，访问点始终保留且不重复。
 - 悬浮或键盘聚焦横条查看首末访问时间，点击打开记录；时间尺随指针显示本地时间参考线，便于对齐阅读。
 - 悬浮访问点可预览完整标题与秒级时间；密集访问保留所有记录，支持左右方向键逐次查看、Home/End 跳到该行首末访问、Enter 打开详情。
 - `+ / −` 缩放时保持正在看的时间；Ctrl/Cmd + 滚轮以指针定位，双击刻度放大，点击倍率还原。横向滚动时站名保持可见，原始访问坐标不动。

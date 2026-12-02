@@ -6,7 +6,31 @@
   const words = text => text.trim().split(/\s+/u).filter(Boolean);
   const batchSize = 80;
 
-  function create({getPages, siteIcon, locate, formatTime}) {
+  function repeatedGroups(items, keyFor) {
+    const groups = new Map();
+    for (const item of items) {
+      const key = keyFor(item);
+      const group = groups.get(key);
+      if (group) group.push(item);
+      else groups.set(key, [item]);
+    }
+    return [...groups.values()].filter(group => group.length > 1);
+  }
+
+  function labelDuplicateResults(matches) {
+    for (const sameTitle of repeatedGroups(matches, match => match.address + '\n' + fold(match.title))) {
+      for (const match of sameTitle) match.address += new URL(match.page.url).pathname;
+      // Query strings and fragments can contain private data. Use the recorded time to break ties.
+      for (const sameMinute of repeatedGroups(sameTitle, match => match.address + '\n' + match.timeLabel)) {
+        for (const match of sameMinute) match.timeLabel = match.exactTime;
+        for (const sameSecond of repeatedGroups(sameMinute, match => match.exactTime)) {
+          sameSecond.forEach((match, index) => { match.visitIndex = index + 1; });
+        }
+      }
+    }
+  }
+
+  function create({getPages, siteIcon, locate, formatVisitTime}) {
     const dialog = document.getElementById('day-search-dialog');
     const trigger = document.getElementById('day-search-open');
     const query = document.getElementById('day-search-query');
@@ -114,7 +138,7 @@
       sites.replaceChildren(chips);
     }
 
-    function resultRow({page, visit, title, showPath}, index) {
+    function resultRow({page, visit, title, address, timeLabel, exactTime, visitIndex}, index) {
       const row = document.createElement('div');
       row.className = 'search-result';
       row.id = 'day-search-result-' + index;
@@ -132,21 +156,24 @@
       const copy = document.createElement('span');
       copy.className = 'search-result-copy';
       copy.append(name);
-      const host = page.host === scope || page.host === 'www.' + scope ? '' : page.host;
-      if (host || showPath) {
-        const address = document.createElement('span');
-        address.className = 'search-domain';
-        address.textContent = showPath ? host + new URL(page.url).pathname : host;
-        address.title = address.textContent;
-        copy.append(address);
+      if (address) {
+        const addressText = document.createElement('span');
+        addressText.className = 'search-domain';
+        addressText.textContent = address;
+        addressText.title = address;
+        copy.append(addressText);
       }
       link.append(siteIcon(page.host, page.url), copy);
       const time = document.createElement('button');
       time.type = 'button';
       time.className = 'search-time';
       time.dataset.session = visit.id;
-      time.textContent = formatTime(visit.a);
-      time.setAttribute('aria-label', '在时间轴上查看 ' + time.textContent + ' 的访问');
+      const indexLabel = visitIndex ? `（同一时刻第 ${visitIndex} 条）` : '';
+      time.textContent = visitIndex ? `${timeLabel} · ${visitIndex}` : timeLabel;
+      time.setAttribute('aria-label', `在时间轴上查看 ${timeLabel} 的访问${indexLabel}`);
+      if (timeLabel === exactTime) {
+        link.setAttribute('aria-label', `${title}，${address}，访问时间 ${timeLabel}${indexLabel}`);
+      }
       time.title = '在时间轴上查看';
       time.onclick = () => {
         close();
@@ -167,11 +194,13 @@
     function refresh() {
       if (!dialog.open) return;
       const focused = document.activeElement;
+      const focusedTime = focused?.matches('.search-time') ? focused : null;
+      const focusedTimeId = focusedTime?.dataset.session;
+      const focusedTimeUrl = focusedTime?.closest('.search-result')?.querySelector('.search-title')?.href;
       const activeUrl = activeRow?.querySelector('.search-title').href;
       const pages = getPages();
       const catalog = new Map();
       const matches = [];
-      const firstByTitle = new Map();
       const terms = words(fold(query.value));
       const showResults = view !== 'sites' && (scope || terms.length || view === 'recent');
       dialog.dataset.view = view === 'sites' ? 'sites' : showResults ? 'results' : 'idle';
@@ -203,26 +232,22 @@
         }
         if (!showResults || (scope && scope !== page.domain)) continue;
         const titleTerms = terms.filter(term => !names.includes(term));
+        const titleMatches = visit => {
+          if (!titleTerms.length) return true;
+          const title = fold(visit.title);
+          return titleTerms.every(term => title.includes(term));
+        };
+        // Keep the exact visit the user is about to locate across a recorder refresh.
+        const focusedVisit = page.url === focusedTimeUrl
+          ? page.items.find(visit => visit.id === focusedTimeId && titleMatches(visit))
+          : undefined;
         // The dashboard groups by URL and keeps each page's visits in chronological order.
-        for (let i = page.items.length - 1; i >= 0; i--) {
-          const visit = page.items[i];
-          if (titleTerms.length) {
-            const title = fold(visit.title);
-            if (!titleTerms.every(term => title.includes(term))) continue;
-          }
-          const title = visit.title.trim() || page.host;
-          const match = {page, visit, title, showPath: false};
-          const key = page.host + '\n' + fold(title);
-          const first = firstByTitle.get(key);
-          if (first) {
-            first.showPath = true;
-            match.showPath = true;
-          } else {
-            firstByTitle.set(key, match);
-          }
-          matches.push(match);
-          break;
-        }
+        const visit = focusedVisit ?? page.items.findLast(titleMatches);
+        if (!visit) continue;
+        const title = visit.title.trim() || page.host;
+        const address = page.host === scope || page.host === 'www.' + scope ? '' : page.host;
+        const exactTime = formatVisitTime(visit.a);
+        matches.push({page, visit, title, address, exactTime, timeLabel: exactTime.slice(0, 5)});
       }
       if (scope && !catalog.has(scope)) {
         scope = '';
@@ -234,6 +259,11 @@
       renderSites(catalog, view === 'sites' ? [] : terms, view === 'sites' || (!scope && terms.length > 0));
       noSites.hidden = view !== 'sites' || catalog.size > 0;
       matches.sort((a, b) => b.visit.a - a.visit.a || a.page.url.localeCompare(b.page.url));
+      labelDuplicateResults(matches);
+      if (focusedTime) {
+        const focusedIndex = matches.findIndex(({visit}) => visit.id === focusedTimeId);
+        limit = Math.max(limit, focusedIndex + 1);
+      }
       const rows = document.createDocumentFragment();
       matches.slice(0, limit).forEach((match, index) => rows.append(resultRow(match, index)));
       if (matches.length > limit) {
@@ -278,6 +308,7 @@
           replacement = results.querySelector('.search-more');
         }
         (replacement || query).focus({preventScroll: true});
+        if (focusedTime && replacement) selectRow(replacement.closest('.search-result'), true);
       }
     }
 

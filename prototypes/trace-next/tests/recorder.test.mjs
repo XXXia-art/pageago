@@ -21,9 +21,12 @@ test('default is off; observing tabs does not begin recording', () => {
   assert.deepEqual(state.sessions, []);
 });
 
-test('only active HTTP(S) tab in focused normal non-incognito window is eligible', () => {
+test('only an active HTTP(S) tab in a focused, non-minimized normal window is eligible', () => {
   assert.equal(active.status, 'recording');
-  for (const change of [{ focused: false }, { type: 'popup' }, { incognito: true }]) {
+  for (const state of ['normal', 'maximized', 'fullscreen']) {
+    assert.equal(candidateFrom({ ...window, state }, tab).status, 'recording');
+  }
+  for (const change of [{ focused: false }, { state: 'minimized' }, { type: 'popup' }, { incognito: true }]) {
     assert.equal(candidateFrom({ ...window, ...change }, tab).candidate, null);
   }
   for (const change of [{ active: false }, { incognito: true }, { discarded: true }, { windowId: 5 },

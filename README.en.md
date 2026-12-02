@@ -20,26 +20,46 @@
 
 ![PageAgo timeline: zooming, panning, resetting, searching and changing dates. All activity is synthetic.](docs/media/pageago-interactions.gif)
 
+<details>
+<summary>The study beneath the timeline · noon and late night</summary>
+
+Scrub the timeline to see daylight move across the piano, the curtains close and the desk lamp come on.
+
+![At noon, sunlight reaches the floor beneath the piano.](docs/media/pageago-study-noon.jpg)
+![At 23:00, city lights show through the curtains and the desk lamp is on.](docs/media/pageago-study-night.jpg)
+
+[How the study is drawn and where its artwork comes from](prototypes/trace-next/assets/daylight/SHANGHAI.md)
+
+</details>
+
 ## Installation
 
 Supports **desktop Edge / Chrome 120+**, primarily tested on Windows. The interface is currently in Simplified Chinese.
 
 Download the [project ZIP](https://github.com/XXXia-art/pageago/archive/refs/heads/main.zip) and extract it.
 
+Open `pageago-main` (or your extracted repository folder), then find `prototypes/trace-next/extension`. The folder to load must directly contain `manifest.json`, `worker.js`, and `dashboard.html`. If you built `output/pageago-extension.zip` locally, extract it and select the folder directly containing `manifest.json`. Selecting the repository root, `dist`, or a ZIP file will fail.
+
 1. Open `edge://extensions` or `chrome://extensions` and enable **Developer mode**.
 2. Select **Load unpacked** and choose [`prototypes/trace-next/extension`](prototypes/trace-next/extension).
 3. Pin PageAgo to the toolbar and click its icon to open the local timeline.
-4. Open the date menu → **设置** (Settings) → **开始记录** (Start recording).
+4. Click the **设置** (Settings) gear in the lower-right corner of the timeline and select **开始记录** (Start recording).
 
 **Recording is off after installation.** Start or pause it in Settings; the choice persists across browser restarts.
+
+To check your first recording, open an HTTP(S) sample page without private information in a normal window. Keep it in the foreground and interact normally for a few seconds, then click PageAgo's toolbar icon and view **today**. Search for the page title: clicking its title should reopen it, and clicking its time should locate the interval. PageAgo does not import browsing history from before installation. If nothing appears, check the **网页记录** (Recording) status in Settings. The offline preview, incognito windows, browser internal pages, and system idle periods do not produce recordings. Keep the extracted folder in place after installation; moving or deleting it can prevent the extension from loading.
 
 ### Offline preview
 
 Open [`prototypes/trace-next/dist/index.html`](prototypes/trace-next/dist/index.html), or double-click `Open-PageAgo.cmd` on Windows. The preview uses synthetic data; recording requires the extension.
 
+Open these files from your downloaded and extracted local folder. GitHub file links display source code. To record pages, open the extension from PageAgo's browser toolbar icon.
+
 ## Your data stays on your device
 
-PageAgo keeps recordings in your browser. It records the active HTTP(S) page's **URL, title and foreground time** in a focused, normal window. No account, server, analytics or remote activity requests. Icons come from the browser's local cache or bundled assets.
+PageAgo keeps recordings in your browser. It records the active HTTP(S) page's **URL, title and foreground time** in a focused, normal window. Recording and viewing the timeline work offline. Icons come from the browser's local cache or bundled assets.
+
+The theme library accepts editable `.pageago-theme` packages with custom timeline paths, time-of-day artwork and sounds. Builds connected to a community catalog can submit themes for review and install approved designs in the library. Browsing records stay on the device. [Create and share a theme](community/README.md)
 
 Incognito windows are excluded. It does not read page content, cookies, passwords, forms or browser history.
 
@@ -60,4 +80,4 @@ See the [recorder notes](prototypes/trace-next/extension/RECORDER.md) for measur
 
 The current release is a local preview, loaded manually as an unpacked extension. Planned work: simplify installation, add interface languages, and keep refining browser compatibility and keyboard navigation.
 
-Issues and pull requests are welcome. Include browser/OS versions and reproducible steps; use synthetic data when sharing screenshots or exports.
+Issues and pull requests are welcome. See the [contributing guide](CONTRIBUTING.md#english) for build steps, local checks, and bug reports.

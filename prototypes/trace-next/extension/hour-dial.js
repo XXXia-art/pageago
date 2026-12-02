@@ -9,7 +9,7 @@
   const clock = minute => [Math.floor(minute / 60), minute % 60]
     .map(part => String(part).padStart(2, '0')).join(':');
 
-  function create({root, onPreview, onCommit, onCancel, onWheelZoom}) {
+  function create({root, onPreview, onCommit, onCancel, onWheelZoom, onTick, onDisplay}) {
     const track = root.querySelector('.hour-dial-track');
     const output = root.querySelector('.hour-dial-time');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -92,6 +92,7 @@
       track.setAttribute('aria-valuenow', String(minute));
       track.setAttribute('aria-valuetext', label);
       output.textContent = label;
+      onDisplay?.(minute);
       root.style.setProperty('--position', (minute / MINUTES * 100) + '%');
       if (reduced.matches || document.hidden) {
         settle();
@@ -111,7 +112,7 @@
       if (Math.abs(x - drag.startX) > 3) drag.moved = true;
       let next;
       if (drag.moved) {
-        next = Math.round(fraction * MINUTES);
+        next = fraction * MINUTES;
       } else if (drag.startX >= rect.right - 1) {
         next = MINUTES;
       } else {
@@ -119,9 +120,14 @@
         const cell = Math.floor((drag.startX - rect.left) / rect.width * TICK_COUNT);
         next = clamp(cell, 0, TICK_COUNT - 1) * MINUTES_PER_TICK;
       }
-      if (!force && next === minute && drag.moved === wasMoving) return;
-      display(next, true);
-      onPreview(minute, drag.moved);
+      if (!force && next === drag.lastPosition && drag.moved === wasMoving) return;
+      drag.lastPosition = next;
+      const selected = Math.round(next);
+      if (Math.floor(minute / MINUTES_PER_TICK) !== Math.floor(selected / MINUTES_PER_TICK)) {
+        onTick?.(selected % 60 === 0);
+      }
+      display(selected, true);
+      onPreview(minute, drag.moved, next);
     }
 
     function releaseDrag() {
@@ -207,6 +213,8 @@
       event.preventDefault();
       event.stopPropagation();
       wheel = null;
+      const next = clamp(value, 0, MINUTES);
+      if (next !== minute) onTick?.(next % 60 === 0);
       display(value, false);
       onCommit(minute);
     });

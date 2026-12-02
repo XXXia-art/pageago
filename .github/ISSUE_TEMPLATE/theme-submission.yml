@@ -2,11 +2,17 @@ name: 主题投稿 · Submit a theme
 description: 分享你的 PageAgo 主题设计。Share your PageAgo theme.
 labels: ["theme-submission"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        投稿内容会公开，包括截图、附件及演示或源码链接中的内容。请用内置合成记录制作预览，并检查链接目标；不要附真实浏览记录、个人导出、History 数据库，或包含私人网址和标题的截图、日志。无法公开作品时，可先只描述设计。
+
+        Submissions are public, including screenshots, attachments, and content at demo or source links. Use built-in synthetic records for previews and review linked content. Do not attach real browsing records, personal exports, History databases, or screenshots/logs containing private URLs or titles. If you cannot share the work publicly, describe the design instead.
   - type: textarea
     id: preview
     attributes:
       label: 主题预览 · Theme preview
-      description: 请用主题名称作标题，在这里拖入截图或粘贴演示链接。请使用示例浏览记录。Use the theme name as the title and share a screenshot or demo with sample browsing data.
+      description: 请用主题名称作标题，附合成记录截图、演示链接或设计描述。Use the theme name as the title and share a synthetic-data screenshot, demo link, or design description.
     validations:
       required: true
   - type: input
@@ -14,3 +20,15 @@ body:
     attributes:
       label: 作品链接（选填）· Source link (optional)
       placeholder: https://github.com/…
+  - type: textarea
+    id: materials
+    attributes:
+      label: 素材来源与授权（选填）· Asset sources and permissions (optional)
+      description: 列出使用的美术、字体、书封、海报或徽标的来源链接及已知许可；不确定请标为待核实。提交不代表授权已获确认，由维护者审核后决定是否收录或分发。List sources and known licenses for artwork, fonts, book covers, posters, or logos. Mark unknown permissions as unverified. Maintainers will review inclusion and redistribution separately.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公开内容检查 · Public content check
+      options:
+        - label: 我已检查正文、附件和链接内容，预览仅使用合成记录，没有附真实浏览记录或私人网址、标题。I reviewed the text, attachments, and linked content; previews use synthetic records only and include no real browsing records or private URLs/titles.
+          required: true
