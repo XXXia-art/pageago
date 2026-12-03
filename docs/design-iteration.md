@@ -348,7 +348,7 @@ and time-window filtering remain intact.
 The site overview could compress many page/profile identities into a small
 number of site labels and hide page titles behind expansion or a drawer.
 The fixed 18-hour scale also spreads sparse events across a large canvas.
-Root `index.html` is a separate 27-visit synthetic demonstration.
+The [visit timeline demo](legacy/visit-timeline.html) contains 27 synthetic visits.
 
 Reports now open in page view with actual titles directly above each page's
 icon and visits. Rows are 76px instead of 88px, preserving 16px titles, 28px

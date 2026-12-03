@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 
 const root=process.cwd();
-const documentPath=path.resolve(root,process.env.TIMELINE_TEST_DOCUMENT||'output/edge_history_timeline.html');
+const documentPath=path.resolve(root,process.env.TIMELINE_TEST_DOCUMENT||'docs/legacy/visit-timeline.html');
 const screenshotPrefix=process.env.TIMELINE_SCREENSHOT_PREFIX||'timeline';
 const seed=JSON.parse(fs.readFileSync(documentPath,'utf8').match(/<script id="timeline-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 const exportOffset=seed.end_time.match(/Z|[+-]\d{2}:\d{2}$/i)[0];
@@ -15,6 +15,7 @@ const windowStart=Date.parse(seed.start_time.slice(0,10)+'T06:00:00'+exportOffse
 const windowEnd=Date.parse(seed.start_time.slice(0,10)+'T00:00:00'+exportOffset)+86400000;
 const displayedSeed=seed.events.filter(e=>Date.parse(e.time)>=windowStart&&Date.parse(e.time)<windowEnd);
 const browser=process.env.TIMELINE_TEST_BROWSER || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+fs.mkdirSync(path.join(root,'output'),{recursive:true});
 const qaRoot=path.resolve(root,'.timeline-browser-'+randomUUID());
 fs.mkdirSync(qaRoot);
 let child;
@@ -122,7 +123,13 @@ try {
     assert.equal(await evaluate('(()=>{const f=document.querySelector(".chart-footer");return f.scrollWidth<=f.clientWidth;})()'),true,'The coverage legend and time help must fit the footer');
     assert.equal(await evaluate('document.querySelectorAll(".sidebar,#topic-list,[data-topic],.intro,#hour-overview,#site-filter").length'),0,'Search replaces topic and website filters');
     assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--paper").trim()'),'#f5f1e8');
-    const header=await evaluate(`(()=>{const input=document.getElementById('search'),style=getComputedStyle(input),selectors=['.brand-name','.brand-date','#snapshot-badge','.header-search','.top-actions'];return{textWidth:input.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),boxes:selectors.map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return{selector,left:r.left,right:r.right,top:r.top,bottom:r.bottom};})};})()`);
+    const header=await evaluate(`(()=>{
+      const input=document.getElementById('search'),style=getComputedStyle(input);
+      const selectors=['.brand-name','.brand-date','#snapshot-badge','.header-search','.top-actions'];
+      const textWidth=input.getBoundingClientRect().width-parseFloat(style.borderLeftWidth)-parseFloat(style.borderRightWidth)
+        -parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+      return{textWidth,boxes:selectors.map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return{selector,left:r.left,right:r.right,top:r.top,bottom:r.bottom};})};
+    })()`);
     assert.ok(header.textWidth>=160,`Search needs room for a readable query at ${m.viewport.width}px: ${JSON.stringify(header)}`);
     assert.ok(header.boxes.every(r=>r.left>=0&&r.right<=m.viewport.width),'Header controls must stay within the viewport');
     for(const [i,a] of header.boxes.entries())for(const b of header.boxes.slice(i+1))assert.ok(Math.min(a.right,b.right)-Math.max(a.left,b.left)<=1||Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<=1,`Header controls must not overlap: ${a.selector} / ${b.selector}`);

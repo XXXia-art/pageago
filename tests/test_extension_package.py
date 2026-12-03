@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 from unittest.mock import Mock, patch
 
 
-SOURCE = Path(__file__).resolve().parent / "prototypes" / "trace-next"
+SOURCE = Path(__file__).resolve().parents[1] / "prototypes" / "trace-next"
 spec = importlib.util.spec_from_file_location("pageago_build", SOURCE / "build.py")
 build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)

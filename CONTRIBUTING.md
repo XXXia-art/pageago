@@ -83,9 +83,9 @@ npm run --prefix prototypes/trace-next/tests test:privacy
 
 The test-only lockfile pins jsdom and its transitive dependencies; installation scripts are disabled. These development dependencies are excluded from the offline page and extension package. Tests use synthetic records in memory and mocked extension messages without connecting to a browser. Passing DOM checks does not verify real-browser layout, downloads, or installation. If the default npm cache is not writable, append `--cache output/npm-cache` to the installation command.
 
-修改构建器后，请运行 `python -m unittest test_extension_package.py`（CI 也会执行）。测试用合成文件检查白名单、CRC、失败后保留旧包，以及相同运行文件内容在修改时间不同时生成相同 ZIP；也检查固定示例日期模式的完整构建。
+修改构建器后，在仓库根目录运行 `python -m unittest discover -s tests -p 'test_extension_package.py'`。CI 使用 `python -m unittest discover -s tests -p 'test_*.py'` 执行全部 Python 测试。打包测试用合成文件检查白名单、CRC、失败后保留旧包、文件修改时间变化时 ZIP 字节一致，以及固定示例日期的完整构建。
 
-After changing the builder, run `python -m unittest test_extension_package.py` (also run by CI). Synthetic fixtures check the allowlist, CRC, preservation of the previous package on failure, identical ZIP bytes despite different file modification times, and full builds with a fixed demo date.
+After changing the builder, run `python -m unittest discover -s tests -p 'test_extension_package.py'` from the repository root. CI runs all Python tests with `python -m unittest discover -s tests -p 'test_*.py'`. The packaging tests use synthetic fixtures to check the allowlist, CRC, preservation of the previous package on failure, identical ZIP bytes despite different file modification times, and full builds with a fixed demo date.
 
 构建回归在仓库内被 Git 忽略的 `output/package-tests/` 下创建每次独立的合成目录，退出时清理，避免依赖系统临时目录的访问权限；测试会启动构建器子进程，需允许本地 Python 子进程运行。不会写入当前使用的扩展目录。
 

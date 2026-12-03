@@ -29,7 +29,7 @@ description: "从本地 Edge 历史记录或已有导出数据生成每日学习
 搜索期间，预览和详情中的标题、脱敏链接用浅暖色强调命中词，保持原文字、字号与链接行为；主甘特图不增加描述或强调块。查询和标题始终作为文字处理，不通过 innerHTML 拼接；清空后新打开的内容不保留旧命中强调。
 模板也内嵌一份预览样式，直接打开时显示等待导入的空白手记，不解析构建占位符、不显示虚构访问。
 网站图标来自 `assets/site_icons.json` 的固定公开站点资源，生成时内嵌为 data URL；按主域名边界匹配，未知网站使用中性占位。不得用第三方 favicon 代理、访问私人租户或根据用户浏览 URL 自动联网抓图标。刷新图标须显式执行 `scripts/fetch_site_icons.py`，来源见 `references/site-icon-sources.md`。
-交付时链接生成后的 `output/edge_history_timeline.html`；项目根目录 `index.html` 是合成数据演示入口。
+交付时链接生成后的 `output/edge_history_timeline.html`。PageAgo 仓库中的合成数据演示位于 `docs/legacy/visit-timeline.html`。
 演示输入通过 `dataset_kind: demo` 标记合成数据；公开截图和演示只能使用明确标注的示例，不能混入个人记录。
 
 ## 执行

@@ -6,12 +6,17 @@ import json
 from pathlib import Path
 import re
 import shutil
+import sys
 import unittest
 import uuid
 from contextlib import chdir, redirect_stderr, redirect_stdout
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 import generate_timeline as timeline
-from test_learning_review import review
+from tests.test_learning_review import review
 
 
 class TimelineTests(unittest.TestCase):
@@ -59,7 +64,7 @@ class TimelineTests(unittest.TestCase):
         self.assertIn('<style id="timeline-theme">',html)
 
     def test_source_document_is_a_valid_offline_import_preview(self):
-        assets=Path(__file__).resolve().parent/'skills/edge-learning-review/assets'
+        assets=PROJECT_ROOT/'skills/edge-learning-review/assets'
         html=(assets/'edge_history_timeline.template.html').read_text(encoding='utf-8')
         embedded=re.search(r'<script id="timeline-data" type="application/json">(.*?)</script>',html,re.S).group(1)
         self.assertEqual(json.loads(embedded),{'dataset_kind':'preview'})
@@ -162,7 +167,7 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual(data['event_count'],3)
 
     def test_public_demo_is_labeled_and_contains_only_synthetic_sources(self):
-        source=Path(__file__).resolve().parent/'examples/demo_history.json'
+        source=PROJECT_ROOT/'examples/demo_history.json'
         data=timeline.prepare(json.loads(source.read_text(encoding='utf-8')))
         self.assertEqual(data['dataset_kind'],'demo')
         self.assertEqual(data['event_count'],27)
@@ -170,7 +175,7 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual({e['domain'] for e in data['events']},
                          {'arxiv.org','kyutai.org','github.com','gitee.com','chatgpt.com','www.bing.com','www.feishu.cn','www.bilibili.com'})
         self.assertEqual(timeline.prepare(self.payload)['dataset_kind'],'personal')
-        entry=(Path(__file__).resolve().parent/'index.html').read_text(encoding='utf-8')
+        entry=(PROJECT_ROOT/'docs/legacy/visit-timeline.html').read_text(encoding='utf-8')
         entry_data=json.loads(re.search(r'<script id="timeline-data" type="application/json">(.*?)</script>',entry,re.S).group(1))
         self.assertEqual(entry_data,data)
 

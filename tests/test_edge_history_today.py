@@ -7,9 +7,14 @@ import json
 from pathlib import Path
 import shutil
 import sqlite3
+import sys
 import unittest
 from contextlib import redirect_stderr
 import uuid
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import edge_history_today as history
 

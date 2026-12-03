@@ -13,9 +13,13 @@ import sys
 import unittest
 import uuid
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 import edge_history_today as collector
 
-SCRIPTS = Path(__file__).resolve().parent / 'skills/edge-learning-review/scripts'
+SCRIPTS = PROJECT_ROOT / 'skills/edge-learning-review/scripts'
 spec = importlib.util.spec_from_file_location('learning_review', SCRIPTS / 'learning_review.py')
 review = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(review)

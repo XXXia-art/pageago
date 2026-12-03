@@ -6,10 +6,10 @@
 
 以 PC 端为主要使用场景，优先优化桌面信息密度、甘特图和鼠标键盘交互；移动端保留基本可用性。
 
-**[访问点时间轴演示](../index.html)** · [示例数据](../examples/demo_history.json) · [Skill 使用说明](../skills/edge-learning-review/SKILL.md)
+**[访问点时间轴演示](legacy/visit-timeline.html)** · [示例数据](../examples/demo_history.json) · [Skill 使用说明](../skills/edge-learning-review/SKILL.md)
 
 演示使用 27 次合成访问、11 个网页、8 个公开网站，不代表任何真实用户的活动。下载演示 HTML 后可直接双击体验，无需 Python 或服务器。
-下载整个项目后，直接双击根目录的 `index.html` 即可开始；用“导入”载入自己的 JSON。
+下载并解压项目后，双击 `docs/legacy/visit-timeline.html` 即可查看演示。用“导入”载入自己的 JSON。
 查看已生成的个人记录，请打开 `output/edge_history_timeline.html`。
 
 ### 已归档的活动区间原型
@@ -81,9 +81,9 @@ python generate_timeline.py --input output/learning_classified.json --output out
 网页模板与完整生成逻辑位于 `skills/edge-learning-review/assets` 和 `scripts/generate_timeline.py`，
 根目录入口复用该逻辑。完整 Skill 流程也会生成网页。
 
-检查数据与流程：`python -m unittest -v test_edge_history_today test_learning_review test_timeline`。
-浏览器交互测试：`node tests/browser_timeline_test.mjs`，默认使用本机 Chrome，
-可通过 `TIMELINE_TEST_BROWSER` 指定 Chromium 系浏览器路径。测试只使用独立临时浏览器配置，
+在仓库根目录运行 `python -m unittest discover -s tests -p 'test_*.py'` 可检查历史导出、学习复盘、旧版时间轴和现行扩展打包。
+运行 `node tests/browser_timeline_test.mjs` 会用本机 Chrome 打开合成数据演示。
+可通过 `TIMELINE_TEST_BROWSER` 指定 Chromium 系浏览器路径，或用 `TIMELINE_TEST_DOCUMENT` 指定另一份生成的 HTML。测试使用独立临时浏览器配置，
 不会连接或结束正在运行的用户浏览器。
 
 大量网页检查可在运行浏览器测试前设置 `$env:TIMELINE_TEST_STRESS='1'`。
@@ -116,7 +116,7 @@ python skills/edge-learning-review/scripts/learning_review.py run --input output
 此历史导出与学习复盘流程按需执行。当前浏览器前台活动记录请使用[主项目扩展](../README.md#安装指南)；历史访问点与前台活动区间不互相替代。
 
 ```powershell
-python -m unittest -v test_edge_history_today test_learning_review
+python -m unittest -v tests.test_edge_history_today tests.test_learning_review
 ```
 
 采集脚本在 Skill 中包含一个独立副本；修改采集逻辑时应同步根目录和 Skill 内脚本，测试会验证两者一致。
@@ -178,7 +178,7 @@ python edge_history_today.py --user-data-dir ".\my-browser-data" --output-dir ".
 ## 测试
 
 ```powershell
-python -m unittest -v test_edge_history_today
+python -m unittest -v tests.test_edge_history_today
 ```
 
 测试仅使用人工构造的本地数据库，覆盖重复访问、时间边界、时间戳转换、多配置文件、
