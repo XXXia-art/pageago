@@ -34,11 +34,11 @@ Scrub the timeline to see daylight move across the piano, the curtains close and
 
 ## Installation
 
-PageAgo works on **desktop Edge and Chrome 120+**. The interface is in Simplified Chinese. PageAgo has no published store listing yet.
+PageAgo works on **desktop Edge and Chrome 120+**. The interface is in Simplified Chinese.
 
-[Search Microsoft Edge Add-ons for PageAgo](https://microsoftedge.microsoft.com/addons/search/PageAgo) · [Search the Chrome Web Store for PageAgo](https://chromewebstore.google.com/search/PageAgo)
+[Install PageAgo from Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=en-US)
 
-**[Download the PageAgo 0.1.1 extension (ZIP)](https://raw.githubusercontent.com/XXXia-art/pageago/main/downloads/pageago-0.1.1.zip)**
+**Manual installation** · [Download the 0.1.1 extension ZIP from GitHub Releases](https://github.com/XXXia-art/pageago/releases/download/v0.1.1/pageago-0.1.1.zip) · [All releases](https://github.com/XXXia-art/pageago/releases)
 
 1. Extract the ZIP to a folder you plan to keep.
 2. Enter `edge://extensions` (Edge) or `chrome://extensions` (Chrome) in the address bar and enable **Developer mode**.
@@ -77,6 +77,6 @@ See the [recorder notes](prototypes/trace-next/extension/RECORDER.md) for measur
 
 ## What's next
 
-The current release is a local preview, loaded manually as an unpacked extension. Planned work: simplify installation, add interface languages, and keep refining browser compatibility and keyboard navigation.
+We plan to add interface languages and improve browser compatibility and keyboard navigation.
 
 Issues and pull requests are welcome. See the [contributing guide](CONTRIBUTING.md#english) for build steps, local checks, and bug reports.

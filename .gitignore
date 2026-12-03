@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 output/
+/downloads/pageago-*.zip
 .edge-history-*/
 .edge-test-*/
 .learning-test-*/

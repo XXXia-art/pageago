@@ -13,7 +13,7 @@
 ## 在 Edge / Chrome 开始记录
 
 1. Edge 打开 `edge://extensions`；Chrome 打开 `chrome://extensions`。
-2. 开启开发人员模式，点击“加载解压缩的扩展”，选择本项目的 `extension` 文件夹。也可解压 `output/pageago-extension.zip` 后选择解压目录。
+2. 开启开发人员模式，点击“加载解压缩的扩展”，选择本目录下的 `extension` 文件夹。也可以[从 GitHub Releases 下载扩展 ZIP](https://github.com/XXXia-art/pageago/releases/download/v0.1.1/pageago-0.1.1.zip)，解压后选择包含 `manifest.json` 的目录，并保留该目录。
 3. 将 PageAgo 固定到工具栏，点击图标打开时间线，再点击右下角的「设置 → 开始记录」。安装后默认暂停。
 
 扩展页面即实际使用的网站，不需要访问一个在线服务。重新打开浏览器会保留开始/暂停状态；可在右下角的设置中暂停。无痕窗口不采集。
@@ -111,6 +111,6 @@ node --test prototypes/trace-next/tests/record-deletion.test.mjs prototypes/trac
 
 日期画面过渡由 `TraceDateTimelineMotion.create({scene, parts, reduced})` 管理。`change({fromDate,toDate}, apply)` 同步执行数据更新回调，再让 `#constellation` 和 `#lanes` 共用水平位移；`finish()` 清理动画，`snapshot()` 通过 `traceSnapshot().dateMotion` 提供当前方向、位移、透明度和离场层数量。前一天方向为 `1`，下一天为 `-1`。离场画面最多保留一个 `inert`、`aria-hidden` 的临时副本，位于数据场景外，移除 ID、数据标识和可聚焦控件，不参与记录查询、高亮或时长计算；结束后直接移除。
 
-当前为可运行的本地首版；尚未发布到浏览器商店，也未部署到公网。当前重点为 PC 单窗口时间回顾，不包含跨设备同步、AI 推断、效率评分或后台音视频时长。
+PageAgo 已上架 Microsoft Edge 加载项，安装方式见[项目首页](../../README.md#安装指南)。当前重点为 PC 单窗口时间回顾，不包含跨设备同步、AI 推断、效率评分或后台音视频时长。
 
 早期紧凑列表版本仅保留在本地归档中，不包含在公开发布内容里。

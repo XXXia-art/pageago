@@ -32,11 +32,11 @@
 
 ## 安装指南
 
-支持桌面版 **Edge / Chrome 120+**。PageAgo 尚未上架，可在官方商店中搜索。
+支持桌面版 **Edge / Chrome 120+**。
 
-[在 Microsoft Edge 加载项中搜索 PageAgo](https://microsoftedge.microsoft.com/addons/search/PageAgo) · [在 Chrome 应用商店中搜索 PageAgo](https://chromewebstore.google.com/search/PageAgo)
+[从 Microsoft Edge 加载项安装 PageAgo](https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=zh-CN)
 
-**[下载 PageAgo 0.1.1 扩展安装包（ZIP）](https://raw.githubusercontent.com/XXXia-art/pageago/main/downloads/pageago-0.1.1.zip)**
+**手动安装** · [从 GitHub Releases 下载 0.1.1 安装包](https://github.com/XXXia-art/pageago/releases/download/v0.1.1/pageago-0.1.1.zip) · [所有版本](https://github.com/XXXia-art/pageago/releases)
 
 1. 将 ZIP 解压到一个准备长期保留的文件夹。
 2. 在浏览器地址栏输入 `edge://extensions`（Edge）或 `chrome://extensions`（Chrome），按回车，开启**开发人员模式**。
@@ -71,6 +71,6 @@
 
 ## 接下来
 
-当前为本地预览版，需手动加载扩展。后续计划简化安装、增加界面语言，继续完善浏览器兼容性与键盘操作。
+后续计划增加界面语言，继续完善浏览器兼容性与键盘操作。
 
 欢迎提交 Issue 或 PR。构建、验证和反馈方式见[贡献指南](CONTRIBUTING.md)。
