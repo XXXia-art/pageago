@@ -2,11 +2,11 @@
 
 一个本地优先的浏览器时间记录工具：浏览器扩展采集前台网页活动，网页时间线用于查看、回顾和导出。无需账号、服务器、模型 API 或额外安装依赖。
 
-这是 PageAgo 的浏览器活动记录器。早期版本见[旧版访问点演示与工具归档](../../docs/legacy-history.md)。
+这是 PageAgo 的浏览器活动记录器。早期版本见[旧版访问点演示](../../docs/legacy/visit-timeline.html)。
 
 ## 先看效果
 
-双击 `Open-PageAgo.cmd`，或打开 `dist/index.html`。独立 HTML 可离线运行，默认展示合成示例。
+下载并解压[项目 ZIP](https://github.com/XXXia-art/pageago/archive/refs/heads/main.zip)，用浏览器打开 `prototypes/trace-next/dist/index.html`。Windows 用户也可双击根目录的 `Open-PageAgo.cmd`。离线演示使用合成示例。
 
 预览可操作日期、活动详情、时间轴缩放、导入和导出。普通网页没有权限监控浏览器的其他标签页；**真实记录通过配套扩展完成**。
 

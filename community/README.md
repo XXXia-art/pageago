@@ -6,7 +6,7 @@
 
 1. 在「主题库 → 投稿」点「下载完整主题示例」，或者下载[江岸环行作品包](examples/riverline/riverline.pageago-theme)。它是标准 ZIP。解压后，根目录有一份 `manifest.json`，图片和声音在 `assets/`。
 2. 从一个明显的改动开始。将示例中的 `timeline.points` 换成 `[[0.1,0.8],[0.35,0.8],[0.65,0.2],[0.9,0.2]]`，时间轴就会沿这四个点前进。换掉 `assets/dusk.png`，把时间拖到 17:00，可查看自己画的傍晚场景。
-3. 选择清单和素材目录一起压缩，确保打开 ZIP 就能看见 `manifest.json`，然后在「投稿」中选文件。扩展接受 `.zip` 和 `.pageago-theme` 两种后缀。示例也提供[可编辑的工程和打包脚本](examples/riverline/README.md)。
+3. 选择清单和素材目录一起压缩，确保打开 ZIP 就能看见 `manifest.json`，然后在「投稿」中选文件。扩展接受 `.zip` 和 `.pageago-theme` 两种后缀。示例也提供[可编辑的工程](examples/riverline/)和[打包脚本](examples/riverline/pack.py)。
 4. 预览满意后点「安装并使用」保存到本机，或勾选素材分享授权，点「提交审核」。在「本机」选中已安装的完整主题，可点「导出主题包」继续编辑；改编与再分发时请核对原作的许可。
 
 | 字段 | 可填写的内容 |

@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="#installation">Installation</a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=en-US">Installation</a>
   &nbsp; · &nbsp; <a href="https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml">Submit a theme</a>
   &nbsp; · &nbsp; <a href="README.md">简体中文</a>
 </p>
@@ -32,26 +32,11 @@ Scrub the timeline to see daylight move across the piano, the curtains close and
 
 </details>
 
-## Installation
+## [Installation](https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=en-US)
 
-PageAgo works on **desktop Edge and Chrome 120+**. The interface is in Simplified Chinese.
-
-[Install PageAgo from Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=en-US)
+<a href="https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=en-US"><img src="docs/media/edge-add-ons-en.png" height="44" alt="Install PageAgo from Microsoft Edge Add-ons"></a>
 
 **Manual installation** · [Download the 0.1.1 extension ZIP from GitHub Releases](https://github.com/XXXia-art/pageago/releases/download/v0.1.1/pageago-0.1.1.zip) · [All releases](https://github.com/XXXia-art/pageago/releases)
-
-1. Extract the ZIP to a folder you plan to keep.
-2. Enter `edge://extensions` (Edge) or `chrome://extensions` (Chrome) in the address bar and enable **Developer mode**.
-3. Click **Load unpacked** and select the extracted folder that directly contains `manifest.json`.
-4. Open **PageAgo** from the browser’s **Extensions** menu. Click the **设置** (Settings) gear in the lower-right corner of the timeline and select **开始记录** (Start recording).
-
-Recording is off after installation. You can pin PageAgo to the toolbar for easy access.
-
-To check your first recording, open an HTTP(S) sample page without private information in a normal window. Keep it in the foreground and interact normally for a few seconds, then click PageAgo's toolbar icon and view **today**. Search for the page title: clicking its title should reopen it, and clicking its time should locate the interval. PageAgo does not import browsing history from before installation. If nothing appears, check the **网页记录** (Recording) status in Settings. The offline preview, incognito windows, browser internal pages, and system idle periods do not produce recordings. Keep the extracted folder in place after installation; moving or deleting it can prevent the extension from loading.
-
-### Offline preview
-
-[Download the project ZIP](https://github.com/XXXia-art/pageago/archive/refs/heads/main.zip), extract it and open `prototypes/trace-next/dist/index.html` to try the timeline with synthetic data. On Windows, you can also double-click `Open-PageAgo.cmd` in the extracted project.
 
 ## Your data stays on your device
 
@@ -79,4 +64,4 @@ See the [recorder notes](prototypes/trace-next/extension/RECORDER.md) for measur
 
 We plan to add interface languages and improve browser compatibility and keyboard navigation.
 
-Issues and pull requests are welcome. See the [contributing guide](CONTRIBUTING.md#english) for build steps, local checks, and bug reports.
+Issues and pull requests are welcome.
