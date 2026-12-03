@@ -114,7 +114,7 @@ def parse_theme_service_origin(value):
 
 def main(destination_root=ROOT, demo_date=None, theme_service_origin=None):
     origin = parse_theme_service_origin(theme_service_origin) if theme_service_origin else ""
-    icons=json.loads((ROOT / "skills/edge-learning-review/assets/site_icons.json").read_text(encoding="utf-8"))["icons"]
+    icons=json.loads((HERE / "assets/site_icons.json").read_text(encoding="utf-8"))["icons"]
     icons={h:{"name":item["name"],"data_url":item["data_url"]} for h,item in icons.items() if item.get("data_url")}
     icons.update(json.loads((HERE / "assets/extra-icons.json").read_text(encoding="utf-8")))
     data_js="window.TRACE_DEMO="+packed(demo(demo_date))+";\n"

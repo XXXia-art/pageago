@@ -722,7 +722,7 @@ try {
   // Regression: opening the source template directly must render, not parse an
   // unresolved placeholder. Importing and saving from this entry also works.
   await command('Emulation.setDeviceMetricsOverride',{width:1440,height:1040,deviceScaleFactor:1,mobile:false});
-  const previewPath=path.resolve(root,process.env.TIMELINE_TEST_TEMPLATE||'skills/edge-learning-review/assets/edge_history_timeline.template.html');
+  const previewPath=path.resolve(root,process.env.TIMELINE_TEST_TEMPLATE||'docs/legacy/edge_history_timeline.template.html');
   await open(previewPath);
   assert.equal(await evaluate('timelineSnapshot().events'),0);
   assert.equal(await evaluate('document.getElementById("error").hidden'),true);

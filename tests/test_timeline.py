@@ -16,7 +16,6 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import generate_timeline as timeline
-from tests.test_learning_review import review
 
 
 class TimelineTests(unittest.TestCase):
@@ -64,7 +63,7 @@ class TimelineTests(unittest.TestCase):
         self.assertIn('<style id="timeline-theme">',html)
 
     def test_source_document_is_a_valid_offline_import_preview(self):
-        assets=PROJECT_ROOT/'skills/edge-learning-review/assets'
+        assets=PROJECT_ROOT/'docs/legacy'
         html=(assets/'edge_history_timeline.template.html').read_text(encoding='utf-8')
         embedded=re.search(r'<script id="timeline-data" type="application/json">(.*?)</script>',html,re.S).group(1)
         self.assertEqual(json.loads(embedded),{'dataset_kind':'preview'})
@@ -90,15 +89,13 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual(data['events'][1]['url'],'')
         self.assertNotEqual(data['events'][0]['page_key'],data['events'][1]['page_key'])
 
-    def test_pipeline_produces_webpage_and_preserves_evidence(self):
-        # Supply an ordinary, valid history export to exercise the complete pipeline.
-        self.payload['visits'][0]['title']='StellaVLA paper'
-        source=review.save(self.folder/'source.json',self.payload)
-        output=self.folder/'out'
+    def test_cli_preserves_visit_ids_in_the_exported_webpage(self):
+        source=self.save_export('source.json',self.payload)
+        output=self.folder/'visits.html'
         with redirect_stdout(io.StringIO()):
-            code=review.main(['run','--input',str(source),'--output-dir',str(output)])
+            code=timeline.main(['--input',str(source),'--output',str(output)])
         self.assertEqual(code,0)
-        html=(output/'edge_history_timeline.html').read_text(encoding='utf-8')
+        html=output.read_text(encoding='utf-8')
         embedded=json.loads(re.search(r'<script id="timeline-data" type="application/json">(.*?)</script>',html,re.S).group(1))
         self.assertEqual({(e['profile'],e['visit_id']) for e in embedded['events']},{('Default',1),('Default',2),('Default',3)})
         self.assertEqual(embedded['event_count'],3)

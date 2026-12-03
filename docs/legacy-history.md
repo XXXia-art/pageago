@@ -1,12 +1,10 @@
 # PageAgo：旧版历史记录工具
 
-这份文档保留基于 Edge 历史访问点的导出与复盘流程。当前浏览器前台活动时间轴、扩展安装与离线演示请看[项目首页](../README.md)。这两类数据含义不同，旧版访问跨度不能作为前台活动时长。
-
-读取 Edge 每次访问，生成可搜索的离线甘特图。Python 标准库负责只读采集，Codex Skill 负责主题分析；HTML 可独立打开。
+这套独立工具使用 Python 标准库只读导出 Edge 的历史访问记录，再生成可搜索的离线甘特图。图中每个访问点表示浏览器记下的一次访问。要记录网页实际处于前台的时段，请使用[现行 PageAgo 扩展](../README.md#安装指南)。
 
 以 PC 端为主要使用场景，优先优化桌面信息密度、甘特图和鼠标键盘交互；移动端保留基本可用性。
 
-**[访问点时间轴演示](legacy/visit-timeline.html)** · [示例数据](../examples/demo_history.json) · [Skill 使用说明](../skills/edge-learning-review/SKILL.md)
+**[访问点时间轴演示](legacy/visit-timeline.html)** · [示例数据](../examples/demo_history.json)
 
 演示使用 27 次合成访问、11 个网页、8 个公开网站，不代表任何真实用户的活动。下载演示 HTML 后可直接双击体验，无需 Python 或服务器。
 下载并解压项目后，双击 `docs/legacy/visit-timeline.html` 即可查看演示。用“导入”载入自己的 JSON。
@@ -20,32 +18,25 @@
 
 ## 第一次使用
 
-已安装 Skill 后，在 Codex 输入：
-
-```text
-$edge-learning-review 总结我今天的学习，并生成时间轴网页
-```
-
-也可以直接运行 Python（已在 Python 3.12 验证，无第三方依赖）：
+要查看自己的访问记录，在仓库根目录依次运行下面两条命令。第一条导出当天的 Edge 访问记录，第二条将导出的 JSON 生成为可双击打开的网页。
 
 ```powershell
-python skills/edge-learning-review/scripts/learning_review.py run
+python edge_history_today.py
+python generate_timeline.py --input output/edge_history_today.json
 ```
 
-若数据库锁定，脚本会说明原因；允许创建用后删除的本地副本时再加 `--copy-if-locked`。
-输出位于 `output/`，双击 `edge_history_timeline.html` 查看。
+若数据库锁定，可以关闭 Edge 后重试，或参见[数据库锁定时](#数据库锁定时)。生成的网页位于 `output/edge_history_timeline.html`。
 
 已有数据只需导入：网页中的“导入”支持原始和已分类 JSON，不会访问或上传其他文件。
 
 ## 功能
 
 - **甘特图优先。** 画布铺满页面剩余空间，顶部搜索支持标题、网址和域名；用 `/` 或 Ctrl/Cmd+K 聚焦，Esc 清空。
-- **主题分析。** Skill 在独立报告中关联论文、源码与笔记；分类可修订，每项推断有访问证据。网页不设主题筛选。
 - **本机完成。** 不读取 Cookie、密码或网页正文，不调用外部模型 API。离线网页没有字体、统计或 favicon 网络请求。
 - **诚实对待时间。** 菱形是访问，横条是首末跨度。没有前台、焦点和空闲信号时，活动时长与学习时长都保留为未知。
 
 视觉参考[用户主页](https://xxxia-art.github.io/)的暖纸色、衬线品牌字和细边框，布局参考 [Linear Timeline](https://linear.app/docs/timeline) 的连续画布与紧凑操作。去除侧栏、大标题、小时柱图和装饰文案；设计对比与实测见[设计记录](../docs/design-reference.md)。
-站点行显示真实站点图标；16 个公开站点的官方图标已随工具打包，打开报告不联网获取 favicon。未收录的站点使用中性占位，图标来源见 [来源记录](../skills/edge-learning-review/references/site-icon-sources.md)。
+站点行使用随 PageAgo 打包的 16 个网站图标。打开网页时从本地读取，其他站点使用中性占位。[图标来源](../prototypes/trace-next/assets/site-icon-sources.md)
 个人输出、浏览器测试数据和缓存由 `.gitignore` 排除；可用于展示的文件只包含明确标注的合成示例。
 
 ## 离线网页时间轴（甘特图）
@@ -74,14 +65,13 @@ python skills/edge-learning-review/scripts/learning_review.py run
 
 ```powershell
 python generate_timeline.py
-python generate_timeline.py --input output/learning_classified.json --output output/edge_history_timeline.html
+python generate_timeline.py --input examples/demo_history.json --output output/visit-demo.html
 ```
 
 默认在 `output/` 和直接的 `YYYY-MM-DD` 日期子目录中查找已知导出，按声明的覆盖截止时间选择，时间相同优先已分类文件，并打印所选路径。可用 `--input` 明确指定文件；不会把历史快照当成今天的新采集。
-网页模板与完整生成逻辑位于 `skills/edge-learning-review/assets` 和 `scripts/generate_timeline.py`，
-根目录入口复用该逻辑。完整 Skill 流程也会生成网页。
+要调整旧演示的画面，可编辑页面模板和样式。根目录的生成器负责将它们与访问记录及本地图标打包成单个 HTML。[页面模板](legacy/edge_history_timeline.template.html) · [样式](legacy/timeline_theme.css) · [生成器](../generate_timeline.py)
 
-在仓库根目录运行 `python -m unittest discover -s tests -p 'test_*.py'` 可检查历史导出、学习复盘、旧版时间轴和现行扩展打包。
+在仓库根目录运行 `python -m unittest discover -s tests -p 'test_*.py'` 可检查历史导出、旧版时间轴和现行扩展打包。
 运行 `node tests/browser_timeline_test.mjs` 会用本机 Chrome 打开合成数据演示。
 可通过 `TIMELINE_TEST_BROWSER` 指定 Chromium 系浏览器路径，或用 `TIMELINE_TEST_DOCUMENT` 指定另一份生成的 HTML。测试使用独立临时浏览器配置，
 不会连接或结束正在运行的用户浏览器。
@@ -91,35 +81,6 @@ python generate_timeline.py --input output/learning_classified.json --output out
 并把本机操作耗时写到 `output/*_stress.json`；不读取新的浏览记录。
 
 本轮公开设计参考、三轮交互复查和修正记录见[迭代记录](../docs/design-iteration.md)。
-
-## 每日学习复盘 Skill
-
-`skills/edge-learning-review` 提供 collect → classify → aggregate → review 四阶段流程。
-Skill 同时包含独立可运行的只读采集脚本，安装后不依赖本项目路径。
-
-```powershell
-python skills/edge-learning-review/scripts/learning_review.py run --copy-if-locked
-```
-
-沿用已有导出并分析：
-
-```powershell
-python skills/edge-learning-review/scripts/learning_review.py run --input output/edge_history_today.json
-```
-
-输出新增 `learning_classified.json`、`learning_summary.json`、`learning_report_YYYY-MM-DD.md`
-和离线网页 `edge_history_timeline.html`。
-主题分类保留访问证据；Codex 可通过本次运行的 assignments 文件修订候选分类，规则与格式详见
-`skills/edge-learning-review/SKILL.md` 和 `references/data-contract.md`。
-
-历史记录阶段仅统计访问事件与页面数，活动时长和学习时长均为未知。
-此历史导出与学习复盘流程按需执行。当前浏览器前台活动记录请使用[主项目扩展](../README.md#安装指南)；历史访问点与前台活动区间不互相替代。
-
-```powershell
-python -m unittest -v tests.test_edge_history_today tests.test_learning_review
-```
-
-采集脚本在 Skill 中包含一个独立副本；修改采集逻辑时应同步根目录和 Skill 内脚本，测试会验证两者一致。
 
 ## 单独导出历史记录
 

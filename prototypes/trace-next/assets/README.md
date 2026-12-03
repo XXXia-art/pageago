@@ -11,9 +11,11 @@ official assets on 2026-11-08:
 - Notion: https://www.notion.com/front-static/favicon.ico
 - Apple Developer: https://developer.apple.com/favicon.ico
 
-Additional GitHub, arXiv, ChatGPT and YouTube assets reuse the workspace's existing
-local icon catalogue. Unknown domains use a neutral initial, with no request to
-the website. Brand ownership remains with the respective owners.
+The PageAgo extension and the legacy visit timeline share a local catalogue of
+website icons, including GitHub, arXiv, ChatGPT and YouTube. To refresh it, run
+`python scripts/fetch_site_icons.py` from the repository root. Unknown domains
+use a neutral initial. Brand ownership remains with the respective owners.
+[Shared catalogue](site_icons.json) · [Icon sources](site-icon-sources.md) · [Refresh script](../../../scripts/fetch_site_icons.py)
 
 `pageago/pageago-*.png` are PageAgo's italic **P** monogram, exported at
 16, 32, 48 and 128 pixels. The outlined wordmark, monogram and the Instrument

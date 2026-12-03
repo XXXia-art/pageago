@@ -47,9 +47,8 @@ using the tool; no GitHub popularity outcome is implied.
   make no external network requests.
 
 Public images and demos use only the explicitly synthetic 27-event dataset.
-Private snapshots remain under the ignored `output/` directory. The installed
-Skill receives the same tested template and theme so future exports keep the
-refinements.
+Private snapshots remain under the ignored `output/` directory. The offline
+timeline generator uses the shared [template and stylesheet](legacy/).
 
 ## Follow-up: many pages under one website
 
