@@ -6,15 +6,17 @@
 
 以 PC 端为主要使用场景，优先优化桌面信息密度、甘特图和鼠标键盘交互；移动端保留基本可用性。
 
-**[打开交互演示](../index.html)** · [示例数据](../examples/demo_history.json) · [Skill 使用说明](../skills/edge-learning-review/SKILL.md)
-
-**旧版活动区间原型**：参考 ActivityWatch 的连续活动区间，使用浅色界面、可展开的网站分组和逐网页横条。支持缩放、详情与离线保存。默认构建使用合成示例，也可使用 `build.py --input <本地 JSON> --output <HTML>` 生成个人快照；根目录 `activity.html` 可能包含个人记录，不用于发布。活动区间与真实访问点分别显示，访问点不推算停留时长。原型源文件在 `prototypes/activity-timeline/`，运行 `python prototypes/activity-timeline/build.py` 可重新生成；旧版访问点时间轴保持独立。
-
-旧版活动区间预览可直接打开根目录 `activity.html`。根目录 `Open-PageAgo.cmd` 现在打开新版浏览器活动时间轴。
+**[访问点时间轴演示](../index.html)** · [示例数据](../examples/demo_history.json) · [Skill 使用说明](../skills/edge-learning-review/SKILL.md)
 
 演示使用 27 次合成访问、11 个网页、8 个公开网站，不代表任何真实用户的活动。下载演示 HTML 后可直接双击体验，无需 Python 或服务器。
 下载整个项目后，直接双击根目录的 `index.html` 即可开始；用“导入”载入自己的 JSON。
 查看已生成的个人记录，请打开 `output/edge_history_timeline.html`。
+
+### 已归档的活动区间原型
+
+这个早期原型按网站分组，把每个网页的连续活动区间画成横条。源文件和配套浏览器测试一同保存在归档前的版本中。[原型源码](https://github.com/XXXia-art/pageago/tree/d18e09ad95aa91bcb431c1bcd540bcf2ba39dbf2/prototypes/activity-timeline) · [配套测试](https://github.com/XXXia-art/pageago/blob/d18e09ad95aa91bcb431c1bcd540bcf2ba39dbf2/tests/activity_timeline_test.mjs)
+
+要重看这个原型，请下载并解压[完整归档快照](https://github.com/XXXia-art/pageago/archive/d18e09ad95aa91bcb431c1bcd540bcf2ba39dbf2.zip)。在**快照根目录**运行 `python prototypes/activity-timeline/build.py`，再用浏览器打开生成的 `activity.html`。默认使用合成记录。要体验现行 PageAgo，请按[项目首页的安装与离线演示说明](../README.md#安装指南)操作。
 
 ## 第一次使用
 
