@@ -47,8 +47,8 @@ using the tool; no GitHub popularity outcome is implied.
   make no external network requests.
 
 Public images and demos use only the explicitly synthetic 27-event dataset.
-Private snapshots remain under the ignored `output/` directory. The offline
-timeline generator uses the shared [template and stylesheet](legacy/).
+Private snapshots remain under the ignored `output/` directory. The archived
+[offline timeline generator](https://github.com/XXXia-art/pageago/blob/2d4f126a98b7a6acef4e6f67daf1e55e0f89853b/generate_timeline.py) used the [template and stylesheet](legacy/).
 
 ## Follow-up: many pages under one website
 

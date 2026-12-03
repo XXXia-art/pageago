@@ -1,33 +1,33 @@
-# PageAgo：旧版历史记录工具
+# PageAgo 旧版访问点时间轴
 
-这套独立工具使用 Python 标准库只读导出 Edge 的历史访问记录，再生成可搜索的离线甘特图。图中每个访问点表示浏览器记下的一次访问。要记录网页实际处于前台的时段，请使用[现行 PageAgo 扩展](../README.md#安装指南)。
+旧版演示是一份可独立打开的离线网页。图中每个点表示浏览器记下的一次访问。要记录网页实际处于前台的时段，请使用现行 PageAgo 扩展。[现行扩展安装指南](../README.md#安装指南)
 
-以 PC 端为主要使用场景，优先优化桌面信息密度、甘特图和鼠标键盘交互；移动端保留基本可用性。
+下载并解压项目后，双击 `docs/legacy/visit-timeline.html` 即可查看 8 个网站、11 个网页的 27 次合成访问。用“导入”可以载入已有的访问记录 JSON，也可以用“保存”把当前数据另存为独立网页。[访问点时间轴演示](legacy/visit-timeline.html) · [示例数据](../examples/demo_history.json)
 
-**[访问点时间轴演示](legacy/visit-timeline.html)** · [示例数据](../examples/demo_history.json)
+## 已归档的历史导出与网页生成工具
 
-演示使用 27 次合成访问、11 个网页、8 个公开网站，不代表任何真实用户的活动。下载演示 HTML 后可直接双击体验，无需 Python 或服务器。
-下载并解压项目后，双击 `docs/legacy/visit-timeline.html` 即可查看演示。用“导入”载入自己的 JSON。
-查看已生成的个人记录，请打开 `output/edge_history_timeline.html`。
+两个 Python 脚本一同归档在 `2d4f126`。一个负责从本机 Edge 导出当天的访问记录，另一个用导出的 JSON 生成离线网页。[历史导出器源码](https://github.com/XXXia-art/pageago/blob/2d4f126a98b7a6acef4e6f67daf1e55e0f89853b/edge_history_today.py) · [时间轴生成器源码](https://github.com/XXXia-art/pageago/blob/2d4f126a98b7a6acef4e6f67daf1e55e0f89853b/generate_timeline.py)
 
-### 已归档的活动区间原型
+要运行这两个工具，请下载并解压固定版本的完整项目，其中包含生成器需要的模板、样式和本地图标。[下载工具归档 ZIP](https://github.com/XXXia-art/pageago/archive/2d4f126a98b7a6acef4e6f67daf1e55e0f89853b.zip)
 
-这个早期原型按网站分组，把每个网页的连续活动区间画成横条。源文件和配套浏览器测试一同保存在归档前的版本中。[原型源码](https://github.com/XXXia-art/pageago/tree/d18e09ad95aa91bcb431c1bcd540bcf2ba39dbf2/prototypes/activity-timeline) · [配套测试](https://github.com/XXXia-art/pageago/blob/d18e09ad95aa91bcb431c1bcd540bcf2ba39dbf2/tests/activity_timeline_test.mjs)
+在**解压后的归档根目录**运行下面的命令，可用合成示例重新生成 `output/visit-demo.html`。
 
-要重看这个原型，请下载并解压[完整归档快照](https://github.com/XXXia-art/pageago/archive/d18e09ad95aa91bcb431c1bcd540bcf2ba39dbf2.zip)。在**快照根目录**运行 `python prototypes/activity-timeline/build.py`，再用浏览器打开生成的 `activity.html`。默认使用合成记录。要体验现行 PageAgo，请按[项目首页的安装与离线演示说明](../README.md#安装指南)操作。
+```powershell
+python generate_timeline.py --input examples/demo_history.json --output output/visit-demo.html
+```
 
-## 第一次使用
-
-要查看自己的访问记录，在仓库根目录依次运行下面两条命令。第一条导出当天的 Edge 访问记录，第二条将导出的 JSON 生成为可双击打开的网页。
+要使用自己的当天记录，在 Windows 上从**同一归档根目录**依次运行以下命令，再打开 `output/edge_history_timeline.html`。关于 Edge 数据库锁定、导出范围和命令参数，见[归档版使用说明](https://github.com/XXXia-art/pageago/blob/2d4f126a98b7a6acef4e6f67daf1e55e0f89853b/docs/legacy-history.md#单独导出历史记录)。
 
 ```powershell
 python edge_history_today.py
 python generate_timeline.py --input output/edge_history_today.json
 ```
 
-若数据库锁定，可以关闭 Edge 后重试，或参见[数据库锁定时](#数据库锁定时)。生成的网页位于 `output/edge_history_timeline.html`。
+## 已归档的活动区间原型
 
-已有数据只需导入：网页中的“导入”支持原始和已分类 JSON，不会访问或上传其他文件。
+这个早期原型按网站分组，把每个网页的连续活动区间画成横条。源文件和配套浏览器测试一同保存在归档前的版本中。[原型源码](https://github.com/XXXia-art/pageago/tree/d18e09ad95aa91bcb431c1bcd540bcf2ba39dbf2/prototypes/activity-timeline) · [配套测试](https://github.com/XXXia-art/pageago/blob/d18e09ad95aa91bcb431c1bcd540bcf2ba39dbf2/tests/activity_timeline_test.mjs)
+
+要重看这个原型，请下载并解压[完整归档快照](https://github.com/XXXia-art/pageago/archive/d18e09ad95aa91bcb431c1bcd540bcf2ba39dbf2.zip)。在**快照根目录**运行 `python prototypes/activity-timeline/build.py`，再用浏览器打开生成的 `activity.html`。默认使用合成记录。要体验现行 PageAgo，请按[项目首页的安装与离线演示说明](../README.md#安装指南)操作。
 
 ## 功能
 
@@ -41,8 +41,7 @@ python generate_timeline.py --input output/edge_history_today.json
 
 ## 离线网页时间轴（甘特图）
 
-双击 `output/edge_history_timeline.html` 即可查看。它是一个自包含 HTML 文件，
-不需要服务器、网络或额外依赖，也不会上传浏览记录。
+演示的数据、图标和样式都嵌入同一份 HTML，支持离线搜索、导入和保存。
 
 - 时间轴固定从本地 **06:00 到 24:00**，访问次数、首末跨度、搜索和详情都按这个窗口统计；06:00 前的原始记录仍保留，保存网页也不会删除。
 - 快照尚未覆盖的时间用浅斜纹标出，与“范围内没有访问点”区分；依据导出声明的覆盖时间，不依据最后一次访问。完整日记录不额外着色。
@@ -61,17 +60,8 @@ python generate_timeline.py --input output/edge_history_today.json
 - 可在页面中离线导入其他原始或已分类 JSON，并保存为新的独立网页。
 - 展示的日期来自导出文件，不会将历史快照误标成今天。
 
-独立生成网页，不重新读取浏览器：
+## 验证离线演示
 
-```powershell
-python generate_timeline.py
-python generate_timeline.py --input examples/demo_history.json --output output/visit-demo.html
-```
-
-默认在 `output/` 和直接的 `YYYY-MM-DD` 日期子目录中查找已知导出，按声明的覆盖截止时间选择，时间相同优先已分类文件，并打印所选路径。可用 `--input` 明确指定文件；不会把历史快照当成今天的新采集。
-要调整旧演示的画面，可编辑页面模板和样式。根目录的生成器负责将它们与访问记录及本地图标打包成单个 HTML。[页面模板](legacy/edge_history_timeline.template.html) · [样式](legacy/timeline_theme.css) · [生成器](../generate_timeline.py)
-
-在仓库根目录运行 `python -m unittest discover -s tests -p 'test_*.py'` 可检查历史导出、旧版时间轴和现行扩展打包。
 运行 `node tests/browser_timeline_test.mjs` 会用本机 Chrome 打开合成数据演示。
 可通过 `TIMELINE_TEST_BROWSER` 指定 Chromium 系浏览器路径，或用 `TIMELINE_TEST_DOCUMENT` 指定另一份生成的 HTML。测试使用独立临时浏览器配置，
 不会连接或结束正在运行的用户浏览器。
@@ -81,66 +71,3 @@ python generate_timeline.py --input examples/demo_history.json --output output/v
 并把本机操作耗时写到 `output/*_stress.json`；不读取新的浏览记录。
 
 本轮公开设计参考、三轮交互复查和修正记录见[迭代记录](../docs/design-iteration.md)。
-
-## 单独导出历史记录
-
-仅使用 Python 标准库，无须安装依赖。脚本从
-`%LOCALAPPDATA%\Microsoft\Edge\User Data` 自动发现包含 `History` 的配置文件目录，
-通过 `visits` 与 `urls` 关联查询每次访问，保留重复访问和配置文件标识。
-
-```powershell
-python edge_history_today.py
-```
-
-时间范围是执行开始时电脑本地日期的 00:00 至当时的当前时间，包含两个端点。
-Chromium 时间戳按自 1601-01-01 UTC 起的整数微秒转换；输出时间包含本地 UTC 偏移。
-午夜与当前时间分别解析本地时区，以处理夏令时切换日。
-
-输出位于执行命令时的工作目录：
-
-- `output/edge_history_today.json`：时间范围、状态、访问事件总数、配置文件统计、错误和 `visits` 数组。
-- `output/edge_history_today.csv`：每行一次访问，列为 `profile,visit_id,url,title,visit_time`，使用 UTF-8 BOM。
-
-页面标题来自 `urls` 当前保存的标题，不是访问发生时的历史标题。
-
-## 数据库锁定时
-
-脚本通过 SQLite `mode=ro` 和 `PRAGMA query_only=ON` 只读查询，不修改、清空或删除浏览器数据库。
-如果数据库被 Edge 锁定，脚本会明确报告原因，不会结束浏览器进程或自动复制数据库。
-你可以自行关闭 Edge 后重试。
-
-如需保持 Edge 运行，可明确允许本地临时复制：
-
-```powershell
-python edge_history_today.py --copy-if-locked
-```
-
-此选项允许在无法直接只读访问时，将 `History` 及存在的 SQLite WAL、rollback journal
-复制到工作目录下的唯一临时目录。脚本核对复制前后源文件的大小、修改时间、SHA-256
-以及副本校验值，再对副本执行完整性检查和只读查询，最后删除副本。
-如果发现 WAL，会使用副本避免 SQLite 在源目录创建或写入 SHM 文件。
-不复制 SHM；副本需要的 SHM 仅在临时目录生成。
-
-源文件持续变化、权限不足、损坏或日志需要写入恢复时，脚本会报告失败，不会强行忽略日志。
-最多尝试获取三次稳定副本。副本只包含当时已经落盘且可一致读取的数据。
-
-单个配置文件失败不会阻止其他配置文件导出，但退出码为 1，JSON 状态标记为 `partial`
-或 `failed`，并在 `errors` 中保留原因。所有配置文件成功时退出码为 0。
-未发现数据库时直接报错，不生成容易被误认为成功的空结果。
-
-可选参数：
-
-```powershell
-python edge_history_today.py --user-data-dir ".\my-browser-data" --output-dir ".\output"
-```
-
-脚本不访问 Cookie、密码或其他无关个人数据，不包含网络请求或上传功能。
-
-## 测试
-
-```powershell
-python -m unittest -v tests.test_edge_history_today
-```
-
-测试仅使用人工构造的本地数据库，覆盖重复访问、时间边界、时间戳转换、多配置文件、
-数据库锁定、WAL 中的访问、只读源文件、错误状态及 JSON/CSV 编码。
