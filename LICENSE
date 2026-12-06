@@ -1,0 +1,44 @@
+MIT License
+
+Copyright (c) 2026 XXXia-art
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+
+Scope of this license
+
+The MIT License above covers the source code, build scripts, documentation and
+original artwork written for PageAgo. It does NOT cover the following, which
+keep their own terms:
+
+  vendor/three-0.180.0.min.js    three.js, MIT License (see vendor/three.LICENSE)
+  vendor/tldts.umd.min.js        tldts, MIT License (see vendor/tldts.LICENSE)
+  assets/brand/source/*.ttf      Instrument Serif, SIL Open Font License 1.1
+                                 (see assets/brand/source/OFL.txt)
+
+Third-party marks and artwork inside the bundled scenes and icon sets
+(assets/daylight/, assets/site_icons.json, assets/extra-icons.json) include
+film posters, website favicons and brand logos. They belong to their
+respective owners, are included only to identify those works and websites,
+and are NOT licensed to you under the MIT License. Sources are listed in
+assets/daylight/SHANGHAI.md and assets/site-icon-sources.md. If you
+redistribute a fork, replace them or obtain permission yourself.
+
+Community themes keep the license chosen by their authors.
