@@ -2,6 +2,20 @@
 
 作者在右下角主题库的「投稿」里选择自己的 `.pageago-theme` 作品包，在当前时间轴上预览，确认后提交。维护者批准后，其他人重新打开「社区」即可预览并安装。目录里的每个版本都有一个服务端生成的 UUID，包中的 `id` 是作者填写的作品标识。已发布的版本内容固定。作者提交修改版时需要重新审核。
 
+**这是投稿的主路径。** 它不需要投稿者会 Git，也不需要公开自己的作品文件——只有维护者能在批准前看到待审内容。
+
+要启用它，必须先完成两件事，缺一不可：
+
+1. **部署目录服务**（下面的「部署共享目录」），拿到一个 HTTPS origin。
+2. **用这个 origin 重新构建并上架扩展**：
+
+   ```sh
+   python build.py --in-place --theme-service-origin https://你的域名
+   ```
+
+   构建会把 origin 写进 `dashboard.html` 的 `<meta name="pageago-theme-service">`，并把 `connect-src` 放进扩展的 CSP。没有这一步，`PageAgoCommunity.configured()` 返回 `false`，投稿界面整块隐藏——仓库里提交的 `extension/` 就是这种离线构建，所以直接加载它看不到「提交审核」按钮。
+
+
 ## 制作自己的主题
 
 1. 在「主题库 → 投稿」点「下载完整主题示例」，或者下载[江岸环行作品包](examples/riverline/riverline.pageago-theme)。它是标准 ZIP。解压后，根目录有一份 `manifest.json`，图片和声音在 `assets/`。
@@ -60,16 +74,21 @@ npx wrangler@4 secret put REVIEW_TOKEN
 
 ### 审核公开服务中的投稿
 
-使用维护终端的环境变量 `PAGEAGO_THEME_ORIGIN`（Worker 的 HTTPS origin）和 `PAGEAGO_REVIEW_TOKEN`（与 Worker 中配置的密钥相同）。例如在 PowerShell 中可这样列出待审作品、下载作品文件并批准。拒绝时将末尾的 `approve` 换成 `reject`。通过前可在扩展投稿页选取下载的 JSON 进行本地预览。
+维护终端需要两个环境变量：`PAGEAGO_THEME_ORIGIN`（Worker 的 HTTPS origin）和 `PAGEAGO_REVIEW_TOKEN`（与 Worker 中配置的密钥相同，至少 32 字符）。然后用 `community/review-remote.mjs` 列出、取出、批准或退回。命令只访问你指定的 origin，不写任何本地文件，也不会打印令牌。
 
 ```powershell
-$reviewHeaders = @{ Authorization = 'Bearer ' + $env:PAGEAGO_REVIEW_TOKEN }
-$reviewBase = $env:PAGEAGO_THEME_ORIGIN.TrimEnd('/') + '/v1/review'
-(Invoke-RestMethod -Uri $reviewBase -Headers $reviewHeaders).submissions
-$submissionId = Read-Host '投稿 UUID'
-Invoke-WebRequest -Uri "$reviewBase/$submissionId" -Headers $reviewHeaders -OutFile review-theme.json
-Invoke-RestMethod -Method Post -Uri "$reviewBase/$submissionId/approve" -Headers $reviewHeaders
+$env:PAGEAGO_THEME_ORIGIN = 'https://themes.example.com'
+$env:PAGEAGO_REVIEW_TOKEN  = '你的 32 位以上随机令牌'
+
+node community/review-remote.mjs list                        # 待审列表
+node community/review-remote.mjs inspect <UUID> review.json  # 取出完整主题，在扩展「投稿」中预览
+node community/review-remote.mjs approve <UUID>              # 批准上架
+node community/review-remote.mjs reject  <UUID>              # 退回并删除
 ```
+
+批准前请用 `inspect` 导出的 JSON 在扩展「主题库 → 投稿」里本地预览，核对画面、时间轴文字可读性、作者署名与素材授权。批准后所有用户刷新「社区」即可看到。
+
+> 待审队伍上限是 100 份，堆积满之后新投稿会收到「审核队列已满」。这既是防滥用，也意味着投稿需要定期处理。
 
 | 请求 | 返回 |
 | --- | --- |

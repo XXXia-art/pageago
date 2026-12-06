@@ -24,9 +24,14 @@
         }
         json += decoder.decode(value, {stream: true});
       }
-      return JSON.parse(json + decoder.decode());
     } finally {
       reader.releaseLock();
+    }
+    try {
+      return JSON.parse(json + decoder.decode());
+    } catch {
+      // A truncated or non-JSON body must not surface a raw SyntaxError to the author.
+      throw invalid();
     }
   }
 

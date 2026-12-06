@@ -4,7 +4,7 @@
   "scripts": {
     "test:core": "node --test --test-isolation=none recorder.test.mjs site-colors.test.mjs recorder-permissions.test.mjs recorder-storage.test.mjs recorder-events.test.mjs record-deletion.test.mjs daylight-routine.test.mjs circular-stats-core.test.mjs activity-heatmap-core.test.mjs",
     "test:privacy": "node --test --test-isolation=none detail-deletion.test.mjs",
-    "test:themes": "node --test --test-isolation=none theme-package.test.mjs theme-library.test.mjs theme-timeline.test.mjs theme-media.test.mjs dial-audio.test.mjs ../community/worker.test.mjs",
+    "test:themes": "node --test --test-isolation=none theme-package.test.mjs theme-library.test.mjs theme-timeline.test.mjs theme-media.test.mjs dial-audio.test.mjs theme-community.test.mjs ../community/worker.test.mjs",
     "test:browser": "cd .. && node tests/dashboard.test.mjs && node tests/overflow-list.test.mjs && node tests/date-highlight.test.mjs && node tests/date-timeline-motion.test.mjs && node tests/extension.test.mjs"
   },
   "devDependencies": {
