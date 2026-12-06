@@ -104,7 +104,7 @@ def monogram():
     ), encoding="utf-8")
     raster(paths, (512, 512), units, (ratio * 4, tx * 4, ty * 4), color).save(
         BRAND / "pageago-icon.png", optimize=True)
-    app = ROOT / "prototypes/trace-next/assets/pageago"
+    app = ROOT / "assets/pageago"
     app.mkdir(parents=True, exist_ok=True)
     for size in (16, 32, 48, 128):
         multiplier = size / 128

@@ -19,7 +19,8 @@ from datetime import date, datetime, timedelta, timezone
 from unittest.mock import Mock, patch
 
 
-SOURCE = Path(__file__).resolve().parents[1] / "prototypes" / "trace-next"
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT
 spec = importlib.util.spec_from_file_location("pageago_build", SOURCE / "build.py")
 build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)
@@ -29,7 +30,7 @@ spec.loader.exec_module(build)
 def package_workspace():
     # Keep synthetic builds inside the checkout, including on systems where
     # tempfile's private-directory permissions prevent child-process access.
-    parent = (SOURCE.parents[1] / "output" / "package-tests").resolve()
+    parent = (ROOT / "output" / "package-tests").resolve()
     parent.mkdir(parents=True, exist_ok=True)
     workspace = parent / uuid.uuid4().hex
     workspace.mkdir()
@@ -94,7 +95,7 @@ class ExtensionPackageTests(unittest.TestCase):
     def test_cli_in_place_is_explicit_repository_destination(self):
         # Parse only: never run an in-place build against the user's checkout.
         args = build.parse_args(["--in-place", "--demo-date", "2026-12-02"])
-        self.assertEqual(args.output_dir, build.ROOT)
+        self.assertEqual(args.output_dir, ROOT)
         self.assertEqual(args.demo_date, date(2026, 12, 2))
 
     def test_cli_builds_in_requested_output_directory(self):
@@ -116,8 +117,7 @@ class ExtensionPackageTests(unittest.TestCase):
             self.assertEqual(cli_files, snapshot(api_root))
             self.assertIn("output/pageago.html", cli_files)
             self.assertIn("output/pageago-extension.zip", cli_files)
-            self.assertIn("prototypes/trace-next/extension/manifest.json", cli_files)
-            self.assertIn("prototypes/trace-next/dist/index.html", cli_files)
+            self.assertIn("extension/manifest.json", cli_files)
             self.assertEqual({p.name for p in root.iterdir()}, {"cli output", "api"})
 
     def test_demo_date_validation(self):
@@ -178,7 +178,6 @@ class ExtensionPackageTests(unittest.TestCase):
                     self.assertFalse(fixture["recording"])
             self.assertEqual(*snapshots)
             self.assertIn("output/pageago.html", snapshots[0])
-            self.assertIn("prototypes/trace-next/dist/index.html", snapshots[0])
             self.assertIn("output/pageago-extension.zip", snapshots[0])
 
     def synthetic_extension(self, root):
@@ -233,7 +232,7 @@ class ExtensionPackageTests(unittest.TestCase):
     def test_zip_contains_only_declared_assets(self):
         with package_workspace() as temp:
             root = Path(temp)
-            extension = root / "prototypes" / "trace-next" / "extension"
+            extension = root / "extension"
             extension.mkdir(parents=True)
             for name in ("history-export.json", "debug.log", "scratch.js", "pageago-256.png"):
                 (extension / name).write_bytes(b"synthetic test sentinel")
@@ -267,7 +266,7 @@ class ExtensionPackageTests(unittest.TestCase):
                 for name in manifest["icons"].values():
                     self.assertEqual(archive.read(name), (SOURCE / "assets" / "pageago" / name).read_bytes(), name)
                 for name in {"manifest.json", "RECORDER.md", worker, *imports}:
-                    self.assertEqual(archive.read(name), (SOURCE / "extension" / name).read_bytes(), name)
+                    self.assertEqual(archive.read(name), (SOURCE / "src" / name).read_bytes(), name)
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@
 从仓库根目录运行以下命令，需要 Python 3.10+、Node 22.13+。本机预览使用独立 SQLite，投稿只在这台电脑可见。
 
 ```sh
-python prototypes/trace-next/build.py --output-dir output/community-preview --theme-service-origin http://127.0.0.1:8787
+python build.py --output-dir output/community-preview --theme-service-origin http://127.0.0.1:8787
 node community/dev.mjs --preview output/community-preview/output/pageago.html
 ```
 

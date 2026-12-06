@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import worker from './worker.mjs';
-import '../prototypes/trace-next/theme-archive.js';
+import '../src/theme-archive.js';
 import {readFileSync} from 'node:fs';
 import { openLocalDb } from './local-db.mjs';
 

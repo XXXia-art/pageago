@@ -7,8 +7,8 @@ body:
         此表单提交后会公开。请勿上传真实浏览记录、原始导出、浏览器 History 数据库、含私人网址或标题的截图及日志。导出包含完整网址，查询参数和片段也可能含隐私。
         This report will be public. Do not attach real browsing records, original exports, browser History databases, or screenshots/logs with private URLs or titles. Exports contain full URLs, including potentially private query strings and fragments.
 
-        请先在本地打开 `prototypes/trace-next/dist/index.html`，使用内置合成示例复现。记录器问题可在独立测试配置中使用虚构网页复现。不能用合成数据复现时，请说明这一限制，只描述现象，不附真实数据。无需清空本机记录或重载正在使用的扩展。
-        Open `prototypes/trace-next/dist/index.html` locally and try its synthetic demo. For recorder problems, use fictional pages in a separate test profile. If synthetic data cannot reproduce the issue, state that limitation and describe the symptoms without real data. You do not need to clear local records or reload your active extension.
+        请先在本地打开 `output/pageago.html`，使用内置合成示例复现。记录器问题可在独立测试配置中使用虚构网页复现。不能用合成数据复现时，请说明这一限制，只描述现象，不附真实数据。无需清空本机记录或重载正在使用的扩展。
+        Open `output/pageago.html` locally and try its synthetic demo. For recorder problems, use fictional pages in a separate test profile. If synthetic data cannot reproduce the issue, state that limitation and describe the symptoms without real data. You do not need to clear local records or reload your active extension.
   - type: textarea
     id: environment
     attributes:

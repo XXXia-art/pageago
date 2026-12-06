@@ -1,0 +1,35 @@
+/* Package-supplied geometry uses the same nav surface and accessible page buttons. */
+html[data-route-timeline] #canvas { padding-top: clamp(16px, 5vh, 54px); }
+html[data-route-timeline] #scene {
+  --route-height: clamp(260px, 53vh, 500px);
+  height: calc(var(--route-height) + 46px);
+}
+html[data-route-timeline] #axis {
+  position: absolute; inset: 0 var(--gutter) auto; height: var(--route-height); z-index: 3;
+}
+html[data-route-timeline] #timeline-nav { inset: 0; }
+html[data-route-timeline] #axis::before,
+html[data-route-timeline] :is(.axis-line, .axis-track, #axis-ticks, #axis-graduations, #event-links, .hour-marker-track) { display: none; }
+html[data-route-timeline] #lanes { visibility: hidden; }
+html[data-route-timeline] #constellation { top: 0; }
+html[data-route-timeline] #more-pages { top: calc(var(--route-height) + 3px) !important; right: auto !important; left: 0; }
+html[data-route-timeline] #axis .axis-controls { top: calc(100% + 3px); right: 0; }
+html[data-route-timeline] #empty-start { top: calc(var(--route-height) + 3px); }
+html[data-route-timeline] .probe-line { display: none; }
+html[data-route-timeline] .probe-time { top: 11px; }
+html[data-route-timeline] .event-tag { color: var(--ink); }
+.theme-route { position: absolute; inset: 0; height: 100%; width: 100%; pointer-events: none; overflow: visible; }
+.theme-route .route-track, .theme-route .route-band, .theme-route .route-leaders {
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+.theme-route .route-track { stroke: var(--route-color); stroke-width: var(--route-width); }
+.theme-route .route-band { stroke: var(--tone); stroke-width: calc(var(--route-width) + 3px); stroke-opacity: 1; }
+.theme-route .route-station { fill: var(--paper); stroke: var(--tone); stroke-width: 2.4; }
+.theme-route .route-leaders { stroke: var(--ink); stroke-opacity: .28; stroke-width: 1; }
+.theme-route .route-tick-dot { fill: var(--paper); stroke: var(--route-color); stroke-width: 1.5; }
+.theme-route .route-tick { fill: var(--ink); font: 550 12px var(--community-type, sans-serif); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.theme-route .route-current { fill: var(--community-accent); stroke: var(--paper); stroke-width: 2; }
+.theme-route .route-selected { display: none; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.scene:has(.block.visit-selected:not([hidden])) .theme-route .route-selected { display: block; }
+.scene[data-highlight-site] .theme-route .route-band.site-highlighted { stroke-width: calc(var(--route-width) + 5px); stroke-opacity: 1; }
+.scene[data-highlight-site] .theme-route .route-band:not(.site-highlighted) { stroke-opacity: .35; }

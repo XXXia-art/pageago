@@ -1,7 +1,7 @@
 """Download a fixed public-site icon catalog; never consumes browsing history.
 
 Icons come only from each site's public root or its declared icon URLs.
-Run explicitly to refresh the bundled icons in prototypes/trace-next/assets/.
+Run explicitly to refresh the bundled icons in assets/.
 """
 
 import argparse
@@ -126,7 +126,7 @@ def fetch_site(domain, name, root, timeout):
 
 
 def main():
-    assets = Path(__file__).resolve().parents[1] / "prototypes/trace-next/assets"
+    assets = Path(__file__).resolve().parents[1] / "assets"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout", type=float, default=6)
     parser.add_argument("--output", type=Path, default=assets / "site_icons.json")

@@ -46,4 +46,3 @@ node_modules/
 .wrangler/
 /prototypes/seu-pixel-campus/
 /tests/seu_campus_test.mjs
-/prototypes/trace-next/archive/

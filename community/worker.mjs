@@ -1,4 +1,4 @@
-import '../prototypes/trace-next/theme-package.js';
+import '../src/theme-package.js';
 
 const packages = globalThis.PageAgoThemePackage;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

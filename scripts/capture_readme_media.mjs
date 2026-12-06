@@ -1,5 +1,5 @@
 // Capture PageAgo's actual offline UI using only the bundled synthetic demo.
-// Prerequisites: Node 22+, Microsoft Edge, and a completed trace-next/build.py.
+// Prerequisites: Node 22+, Microsoft Edge, and the demo built by build.py --in-place.
 // Optional GIF encoding: python scripts/encode_readme_gif.py <capture-folder>
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -94,7 +94,7 @@ try {
   await command('Network.setBlockedURLs', {urls: ['http://*', 'https://*']});
   await command('Emulation.setTimezoneOverride', {timezoneId: 'Asia/Shanghai'});
   await command('Emulation.setDeviceMetricsOverride', {...viewport, deviceScaleFactor: 1, mobile: false});
-  await command('Page.navigate', {url: pathToFileURL(path.join(root, 'prototypes', 'trace-next', 'dist', 'index.html')).href});
+  await command('Page.navigate', {url: pathToFileURL(path.join(root, 'output', 'pageago.html')).href});
   await until(() => evaluate('typeof traceSnapshot === "function" && traceSnapshot().ready'), 'synthetic demo ready');
   assert.equal(await evaluate('TRACE_DEMO.source'), 'synthetic-demo', 'README may only show the bundled synthetic fixture');
   assert.equal((await evaluate('traceSnapshot()')).mode, 'demo', 'never capture an imported or live record');

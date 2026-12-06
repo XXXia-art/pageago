@@ -1,9 +1,9 @@
 @echo off
 setlocal
-set "PAGEAGO_HTML=%~dp0prototypes\trace-next\dist\index.html"
+set "PAGEAGO_HTML=%~dp0output\pageago.html"
 if not exist "%PAGEAGO_HTML%" (
   echo PageAgo page not found: "%PAGEAGO_HTML%"
-  echo Run python prototypes\trace-next\build.py to build the preview.
+  echo Run python "%~dp0build.py" --in-place to build the preview.
   pause
   exit /b 1
 )

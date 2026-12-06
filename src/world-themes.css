@@ -1,0 +1,638 @@
+/* The world themes share the dashboard's semantic colours and data geometry.
+   Each draws its own time band, visit label, dial and interaction feedback. */
+@font-face {
+  font-family: "PageAgo Field";
+  src: url("assets/fonts/field-ledger.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+html[data-appearance-theme="cyberpunk"] {
+  color-scheme: dark;
+  --paper: #10151d;
+  --ink: #e5f4f4;
+  --muted: #a5bac4;
+  --line: #324450;
+  --appearance-track: #192731;
+  --appearance-tick: #55717c;
+  --appearance-surface: #17212b;
+  --appearance-hover: #233744;
+  --appearance-accent: #65e1d3;
+  --appearance-on-accent: #102323;
+  --appearance-danger: #ff9a9f;
+  --appearance-icon: #d9e4e4;
+  --appearance-capsule: grayscale(1) invert(1) brightness(1.42) sepia(.32) hue-rotate(123deg);
+  --appearance-shadow: 0 9px 24px #060b1266;
+  --world-display: "Cascadia Mono", Consolas, "SFMono-Regular", "Microsoft YaHei", monospace;
+  --world-label: "Bahnschrift", "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+html[data-appearance-theme="jianghu"] {
+  color-scheme: light;
+  --paper: #f3eddc;
+  --ink: #30392e;
+  --muted: #646553;
+  --line: #c7bba1;
+  --appearance-track: #e3d8bd;
+  --appearance-tick: #8d8168;
+  --appearance-surface: #faf4e6;
+  --appearance-hover: #e9ddc3;
+  --appearance-accent: #914233;
+  --appearance-on-accent: #fff6e7;
+  --appearance-danger: #9b3c2b;
+  --appearance-icon: #f8f2df;
+  --appearance-capsule: sepia(.32) saturate(.81);
+  --appearance-shadow: 0 8px 24px #5542241d;
+  --world-display: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", Georgia, serif;
+  --world-label: "Georgia", "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+}
+
+html[data-appearance-theme="pokedex"] {
+  color-scheme: light;
+  --paper: #edefde;
+  --ink: #273a35;
+  --muted: #536559;
+  --line: #b5c2ae;
+  --appearance-track: #d5debf;
+  --appearance-tick: #84977c;
+  --appearance-surface: #f6f6e7;
+  --appearance-hover: #dbe4cb;
+  --appearance-accent: #aa3544;
+  --appearance-on-accent: #fff8eb;
+  --appearance-danger: #a7343e;
+  --appearance-icon: #faf9ec;
+  --appearance-capsule: grayscale(.35) sepia(.36) hue-rotate(24deg) contrast(1.04);
+  --appearance-shadow: 3px 4px 0 #6777682c;
+  --world-display: "PageAgo Field", "Lucida Console", "SFMono-Regular", "Microsoft YaHei", monospace;
+  --world-label: "PageAgo Field", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+html:is([data-appearance-theme="cyberpunk"], [data-appearance-theme="jianghu"], [data-appearance-theme="pokedex"]) {
+  & #canvas { position: relative; }
+  & #canvas::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: clamp(100px, 21vh, 208px);
+    pointer-events: none;
+    background-repeat: no-repeat;
+  }
+  & :is(.axis-ticks, .probe-time, .hour-dial-time, .axis-controls, .circular-total, .circular-period-label) {
+    font-family: var(--world-display);
+    font-variant-numeric: tabular-nums;
+  }
+  & :is(.dialog-header h2, .circular-heading h2, .heatmap-heading h2, .detail-title) {
+    font-family: var(--world-display);
+  }
+  & .event-name { font-family: var(--world-label); }
+  & .site-icon[data-icon-source="placeholder"] {
+    background: var(--appearance-icon);
+    color: #354440;
+  }
+  & .block { border-radius: 0; }
+  & .event-tag:focus-visible { outline-offset: 2px; }
+  & :is(.event-tag, .axis-controls, .axis-track, .hour-dial-track)::before,
+  & :is(.event-tag, .axis-controls, .axis-track, .hour-dial-track)::after { pointer-events: none; }
+}
+
+/* Keep the rooftop at the top of the document. Scrolling into statistics
+   leaves the shelter behind. The ambient light follows the dial. */
+#rooftop-shelter { display: none; }
+html[data-appearance-theme="cyberpunk"][data-embed="timeline"] body {
+  background-image: radial-gradient(#8dabb515 .85px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (forced-colors: none) {
+  html[data-appearance-theme="cyberpunk"]:not([data-embed]) #rooftop-shelter {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: min(100vh, 1120px);
+    pointer-events: none;
+    overflow: hidden;
+    contain: strict;
+    background:
+      radial-gradient(ellipse 68% 21% at 37% 82%, rgb(109 153 164 / calc(.078 + .17 * var(--shelter-daylight, 1))), transparent 92%),
+      radial-gradient(ellipse 50% 17% at 79% 76%, rgb(88 117 139 / calc(.06 + .084 * var(--shelter-daylight, 1))), transparent 95%);
+    mask-image:
+      linear-gradient(to bottom, black 83%, transparent 100%),
+      linear-gradient(to left, transparent, black min(18px, 1.25vw));
+    mask-composite: intersect;
+  }
+  #rooftop-shelter .shelter-view {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(150deg, #14252d, #10151d 58%, #19303a);
+    opacity: .82;
+    /* The opening is brightest at the roof; the instrument sits in its shadow. */
+    mask-image:
+      linear-gradient(to bottom, #000b, #000a 12%, #0004 34%, #0001 51%, #0002 78%, transparent),
+      linear-gradient(to right, #0009, transparent 16%, transparent 84%, #0008);
+    mask-composite: add;
+  }
+  .shelter-view::before, .shelter-view::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .shelter-view::before {
+    background: linear-gradient(110deg, #627e832f, #33545d88 36%, #2e576066 65%, transparent 93%);
+    opacity: var(--shelter-daylight, 1);
+  }
+  .shelter-view::after {
+    background: radial-gradient(ellipse at 64% -9%, #d5a17e80, #96756329 35%, transparent 67%);
+    opacity: var(--shelter-afterglow, 0);
+  }
+}
+
+@media (max-aspect-ratio: 6/5) {
+  #rooftop-shelter .shelter-view {
+    bottom: auto;
+    width: 100%;
+    aspect-ratio: 1.6;
+    mask-image: linear-gradient(to bottom, #000b, #0008 29%, #0003 64%, transparent);
+  }
+}
+
+html[data-appearance-theme="cyberpunk"] {
+  & #canvas::before { content: none; }
+  /* The contacts sit above the glass. The unmarked bed continues underneath
+     every interval, including the empty hours before the first visit. */
+  & .axis-line { border-top: 1px solid #35464c; }
+  & .axis-track {
+    --lip-light: #a2aaa2;
+    top: -5px;
+    height: 43px;
+    border: 0;
+    border-radius: 0;
+    background:
+      linear-gradient(94deg, #737f81, var(--lip-light) 17%, #59696c 47%, #84908b 81%, #506068) top / 100% 1px no-repeat,
+      linear-gradient(to bottom, #566268 0, #3b494f 2px, #27343c 3px, #0c141a 4px,
+        #111b22 8px, #1a272e 56%, #1d2b31 calc(100% - 6px), #101a21 calc(100% - 5px),
+        #101a21 calc(100% - 4px), #48575c calc(100% - 3px), #36434b calc(100% - 1px), #222c34);
+    box-shadow: 0 2px 2px #05090d99;
+  }
+  & .axis-track::before, & .axis-track::after {
+    content: "";
+    position: absolute;
+    inset-block: -2px;
+    width: 16px;
+    background:
+      linear-gradient(138deg, transparent 39%, #263239 42% 57%, transparent 60%) center / 5px 5px no-repeat,
+      radial-gradient(circle at center, #87928f 0 2.4px, #3b494e 2.8px, #142027 3.5px, transparent 4px),
+      linear-gradient(to right, #18232a 0 1px, transparent 1px calc(100% - 2px), #111b21 calc(100% - 2px)),
+      linear-gradient(to bottom, #b4b8ad 0 1px, #6e7b7d 1px 3px, #4c595f 4px,
+        #34434b 48%, #45535a 76%, #77827f calc(100% - 3px), #26333a calc(100% - 2px));
+  }
+  & .axis-track::before {
+    right: 100%;
+    clip-path: polygon(4px 0, 100% 0, 100% 100%, 4px 100%, 0 calc(100% - 5px), 0 5px);
+  }
+  & .axis-track::after {
+    left: 100%;
+    clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 4px) 100%, 0 100%);
+  }
+  & .block {
+    /* The dashboard measures 32px before scaling a stack. Keep the coloured
+       film centred in that same hit row, even when several visits overlap. */
+    top: calc(4px * var(--stack-scale, 1));
+    height: 24px;
+    background: color-mix(in srgb, var(--tone) 89%, #dae5da);
+    box-shadow: inset 0 1px #f0f7eeb3, inset 0 -1px #06151f99;
+  }
+  & .block::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent 1px, #eff7ee36 1px, #eff7ee16 23%,
+      transparent 24% 77%, #0a1a252e 78% calc(100% - 1px), transparent calc(100% - 1px));
+  }
+  & .scene .lane .block.visit-selected { outline-color: #f2dfb8; }
+  & .scene .lane:has(.block.visit-selected:not([hidden]))::after { border-top-color: #e6bd81; }
+  & .ruler-tick {
+    height: 5px;
+    border-left-color: #6a7b80;
+    box-shadow: 1px 0 #080f15;
+  }
+  & .ruler-tick.is-major {
+    height: 11px;
+    border-left-color: #b6c2bd;
+  }
+  & .axis-ticks {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: .01em;
+  }
+  & .tick { color: #c4cdca; }
+  /* Preserve the metal clamp and bevel when the title stretches the glass. */
+  & .scene .event-tag {
+    color: var(--tone);
+    background: #26343b;
+    border: 1px solid #577078;
+    border-radius: 2px;
+    border-image: linear-gradient(145deg, #83999b, #465b64 45%, #344850) 1;
+  }
+  & .event-tag .event-name {
+    color: #eeeade;
+    /* Keep the gradual reveal; a cell that fits a glyph and ellipsis can
+       carry the same light ink as the rest of the name. */
+    opacity: min(1, calc(3 * var(--title-opacity, 1)));
+  }
+  & .event-tag .site-icon {
+    border-radius: 2px;
+    background: #d8dcd2;
+    box-shadow: 0 0 0 1px #17252a;
+  }
+  & .event-tag .site-icon[data-icon-source="placeholder"] {
+    /* The placeholder's inline text colour reads --tone from this span. */
+    --tone: #ece7d9;
+    background: #25343a;
+  }
+  & .scene .event-tag:hover {
+    background: #30444b;
+    border-image-source: linear-gradient(145deg, #a7cfca, #648f92);
+  }
+  & .event-tag:is(:hover, :focus-visible) .site-icon { box-shadow: 0 -1px #d9dfd3, 0 0 0 1px #17252a; }
+  & :is(.event-tag, .date-copy-event-tag)::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    bottom: 0;
+    width: 21px;
+    height: 3px;
+    background: currentColor;
+    pointer-events: none;
+  }
+  & :is(.event-tag, .date-copy-event-tag) :is(.site-icon, .date-copy-site-icon) { position: relative; }
+  & :is(.event-tag.site-highlighted, .date-copy-event-tag.date-copy-site-highlighted) :is(.site-icon, .date-copy-site-icon)::after {
+    content: "";
+    position: absolute;
+    inset: -3px -2px -4px -3px;
+    pointer-events: none;
+    --lock-ink: linear-gradient(#efcc94, #efcc94);
+    background:
+      var(--lock-ink) left top / 10px 2px no-repeat,
+      var(--lock-ink) left top / 2px 5px no-repeat,
+      var(--lock-ink) right bottom / 7px 2px no-repeat,
+      var(--lock-ink) right bottom / 2px 5px no-repeat;
+  }
+  & .scene .event-tag:focus-visible {
+    opacity: 1;
+    outline: 2px solid #88e4d4;
+    outline-offset: 1px;
+    z-index: 2;
+  }
+  /* Size the keyboard caption independently of the last pointer position. */
+  & .tooltip[data-plate-focus] { width: max-content; }
+  & .tooltip[data-plate-focus="wide"] {
+    max-width: calc(100vw - 28px);
+    padding-block: 6px;
+    line-height: 1.55;
+  }
+  & .event-link { stroke-opacity: .52; }
+  & .event-anchor { stroke: #0b141a; stroke-width: 2px; paint-order: stroke; }
+  & :is(.axis-controls, .more-pages, .date-step, .date-step-face) { border-radius: 2px 7px 2px 2px; }
+  & .hour-dial-bar::after { border-radius: 0; inset-inline: 22%; }
+  & .hour-dial-bar[data-current]::after { background: #69e9d6; box-shadow: 0 0 7px #69e9d64a; }
+  & .hour-marker-track { top: -8px; height: 48px; }
+  & #hour-marker { background: #82e8da; box-shadow: 1px 0 #0e2329; }
+  & #hour-marker::before {
+    width: 8px;
+    height: 6px;
+    left: -3px;
+    top: -3px;
+    border-radius: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%);
+  }
+  & .probe-line { border-color: #d5dfd8; box-shadow: 1px 0 #132027; }
+  & .probe-line::before {
+    width: 6px;
+    height: 6px;
+    left: -3.5px;
+    box-sizing: border-box;
+    border: 1px solid #d5dfd8;
+    background: #1a272c;
+  }
+  & .probe-time {
+    border-radius: 2px;
+    background: #243239;
+    color: #f3f1e6;
+    box-shadow: inset 0 0 0 1px #83938e, 0 0 0 2px var(--paper);
+  }
+  & :is(.inspector, #settings-dialog, .date-popover, .overflow-list) { border-radius: 2px 14px 2px 2px; }
+  & #inspector .detail-title {
+    font: 500 clamp(19px, 1.5vw, 22px) / 1.45 var(--world-label);
+    letter-spacing: normal;
+  }
+  @media (min-height: 601px) {
+    /* The inspector already scrolls. Let it carry the whole title after the
+       reader has opened a shortened timeline plate. */
+    & #inspector .detail-title { display: block; -webkit-line-clamp: unset; overflow: visible; }
+  }
+  & :is(.search-time, .detail-session time, .visit-time, .visit-neighbor time, .detail-metric) {
+    font-family: var(--world-display);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (forced-colors: none) {
+    /* A folded aluminium rim catches light above a dark enamel reading surface. */
+    & :is(#inspector, #settings-dialog, #overflow-list, .date-popover,
+      #day-search-dialog .day-search-field, #day-search-dialog .day-search-site-sheet) {
+      border-radius: 2px 11px 3px 2px;
+      border-color: #576b72 #3c4c54 #324048 #465961;
+      box-shadow: inset 0 1px #91a29a55, inset 0 -1px #0c151a, 0 6px 20px #070c1159;
+    }
+    & :is(#inspector, #settings-dialog, #overflow-list, .date-popover) {
+      background-color: #1b272e;
+    }
+    & #day-search-dialog {
+      --primary: #eeeade;
+      --glass: #1b272e;
+    }
+    /* Behind the results, a timeline tick can look like another visit time. */
+    & #day-search-dialog .day-search-site-sheet {
+      background: #1b272e;
+      backdrop-filter: none;
+    }
+    @supports (backdrop-filter: blur(1px)) {
+      @media not (prefers-reduced-transparency: reduce) {
+        & #day-search-dialog { --glass: rgb(27 39 46 / 92%); }
+      }
+    }
+    & #inspector .detail-title { color: #eeeade; }
+    & :is(#inspector, #overflow-list, #day-search-dialog) .site-icon {
+      border-radius: 2px;
+      background: #d8dcd2;
+    }
+    & :is(#inspector, #overflow-list, #day-search-dialog) .site-icon[data-icon-source="placeholder"] {
+      --tone: #ece7d9;
+      background: #25343a;
+    }
+    & #day-search-dialog .search-result { border-radius: 2px; }
+    & #day-search-dialog .search-result[aria-selected="true"] {
+      box-shadow: inset 2px 0 #88e4d4;
+    }
+    & #inspector .detail-session[aria-pressed="true"] {
+      background: #313435;
+      box-shadow: inset 0 -2px #d9b782;
+    }
+    & #inspector .detail-session[aria-pressed="true"] .visit-time { color: #f4dfba; }
+  }
+  & :is(.circular-heading h2, .heatmap-heading h2) { font-size: 21px; font-weight: 600; letter-spacing: .02em; }
+  & .circular-guide { stroke-dasharray: 1 4; }
+  & .heatmap-cell { border-radius: 0; }
+  & #activity-heatmap { --heat-0: #232e39; --heat-1: #284b57; --heat-2: #377975; --heat-3: #5db2a5; --heat-4: #97e5cf; }
+}
+
+/* Split labels dock on both lips. This layout has a non-sticky ruler, so its
+   housing can sit behind the contacts while the scale and hit area stay above. */
+html[data-appearance-theme="cyberpunk"][data-label-layout="split"]:not([data-embed]) {
+  & .axis { z-index: auto; }
+  & :is(.axis-ticks, .axis-graduations, .timeline-nav) { z-index: 5; }
+  & .axis-controls { z-index: 6; }
+}
+
+html[data-appearance-theme="cyberpunk"][data-embed="timeline"] .axis-ticks {
+  text-shadow: 1px 0 #10151d, -1px 0 #10151d, 0 1px 2px #10151d;
+}
+
+@media (prefers-contrast: more) {
+  html[data-appearance-theme="cyberpunk"] {
+    & .tick { color: var(--ink); }
+    & .scene .event-tag { border-image-source: linear-gradient(145deg, #ccdbd9, #82999d); }
+    & .event-tag .event-name { color: #faf7ee; }
+    /* Keep the brighter edge inside ordinary intervals. An outside outline
+       would make a subpixel visit look several pixels longer. */
+    & .lane:not(.site-highlighted) .block:not(.visit-selected) {
+      outline: none;
+      box-shadow: inset 0 1px #fff, inset 0 -1px #fff;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  html[data-appearance-theme="cyberpunk"] {
+    & :is(.event-tag, .date-copy-event-tag)::before,
+    & :is(.site-icon, .date-copy-site-icon)::after { display: none; }
+    /* With the metal corners hidden, keep native text rasterization in transparent embeds. */
+    & :is(.event-tag, .date-copy-event-tag) :is(.site-icon, .date-copy-site-icon) { position: static; }
+    & .scene .event-tag, & .scene .event-tag:hover { background: ButtonFace; border-color: ButtonText; border-image: none; }
+    & .event-tag .site-icon:has(img) { forced-color-adjust: none; }
+    & :is(#inspector, #overflow-list, #day-search-dialog) .site-icon:has(img) {
+      forced-color-adjust: none;
+      background-color: #d8dcd2;
+    }
+    & #day-search-dialog .search-result[aria-selected="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+    & #inspector .detail-session[aria-pressed="true"] .visit-time {
+      text-decoration: underline;
+      text-decoration-color: Highlight;
+      text-underline-offset: 3px;
+    }
+    & .scene .event-tag.site-highlighted { border: 1px dashed Highlight; }
+    & .scene .event-tag:focus-visible { outline-color: Highlight; }
+  }
+}
+
+/* A river scroll: overlapping mountain washes, narrow paper slips, a vermilion seal. */
+html[data-appearance-theme="jianghu"] {
+  & body {
+    background-image: repeating-linear-gradient(0deg, transparent 0 4px, #8f795b08 4px 5px);
+  }
+  & #canvas::before {
+    background-position: right 0 top 2px;
+    background-size: auto 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 190'%3E\
+      %3Ccircle cx='696' cy='62' r='29' fill='%23b4664a' opacity='.19'/%3E\
+      %3Cpath fill='%239ba298' opacity='.22' d='M0 142q56 5 91-12l27 1 31-14 24 2 45-26 23 6 34-18 30 8 27-20 24 3 42-31 17 6 20-16 21 7 28 24 16-7 29 18 19-5 26 17 19-1 29 17 35-10 17-14 20-2 27-20 22 4 14-11 16 2 29-22 23 12 12-5 38 22 18-9 22 11 24-18 19 1 17-13 25 8 15-8 35 4v59q-174 12-358 6t-335 5Q70 145 0 146z'/%3E\
+      %3Cpath fill='%23778b7d' opacity='.24' d='M154 155q95 1 154-18l41 1 31-10 23 2 28-12 15 3 17-10 11 3 19-14 29 9 28-3 27 12 25-7 27-19 22 2 25-18 20 5 21-16 15 3 16-9 16 7 16 15 22-2 30 18 21-5 35 14 32-13 25 3 27-13 47 2v38q-96 2-179-1t-167 3q-143 1-240 7-157 8-240 7z'/%3E\
+      %3Cg fill='none' stroke='%235a7365' stroke-linecap='round' opacity='.23'%3E\
+      %3Cpath d='M659 111l11-6 17-16 17-7 11-9 12 4m-17 7-13 18-12 10m48-29 17 15 15 5m-314 14 22-9 14-7 10 1m-195 46q73-7 137-6m98-6q49-3 88-1m84 13q82-5 140-3m-313 17 71-2'/%3E%3C/g%3E\
+      %3Cg fill='none' stroke='%23556656' opacity='.58' stroke-linecap='round'%3E%3Cpath d='M592 49q4-2 7 2 2-4 6-4m11-7q3-1 5 2 2-4 5-3m-49 19q3-1 5 2 2-2 5-2'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  & .axis-line { border-color: #6a6955; }
+  & .axis-track {
+    top: 4px;
+    height: 25px;
+    border: solid #aa9b7f;
+    border-width: 1px 0;
+    border-radius: 0;
+    background: repeating-linear-gradient(0deg, #e7dec5 0 2px, #ede4cf 2px 4px);
+    box-shadow: inset 0 3px var(--paper), inset 0 -3px var(--paper);
+  }
+  & .axis-track::before, & .axis-track::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    width: 5px;
+    background: #62563d;
+    border-block: 4px solid #373d31;
+    box-shadow: inset 2px 0 #ad9876;
+  }
+  & .axis-track::before { left: -5px; }
+  & .axis-track::after { right: -5px; }
+  & .block {
+    top: 9px;
+    height: 15px;
+    background: color-mix(in srgb, var(--tone) 82%, #555b42);
+    border-radius: 18% 7% 14% 4% / 2px 1px 2px 1px;
+    box-shadow: inset 0 -2px 0 #5b553015;
+  }
+  & .event-tag {
+    border-radius: 0 1px 4px 0;
+    background: color-mix(in srgb, var(--tone) 9%, #f9f3e2);
+    border: 1px solid color-mix(in srgb, var(--tone) 49%, #c1b595);
+    box-shadow: 2px 2px 0 #9b8b6023, inset -3px 0 #fff8e8;
+  }
+  & .event-tag.icon-only { border-radius: 3px 0 4px 0; }
+  & .event-tag::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    right: 2px;
+    bottom: 5px;
+    width: 1px;
+    background: color-mix(in srgb, var(--tone) 55%, #d3cbb3);
+  }
+  & .event-tag .site-icon { border-radius: 2px; background: #f8f3e6; }
+  & .event-tag:is(.site-highlighted,:hover,:focus-visible) {
+    background: color-mix(in srgb, var(--tone) 18%, #fff7e4);
+    border-color: #805746;
+  }
+  & .event-anchor { stroke: #6c6853; stroke-width: .65; }
+  & .event-link { stroke-opacity: .46; }
+  & .axis-ticks { font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 500; }
+  & .ruler-tick { transform: rotate(7deg); transform-origin: left top; }
+  & .ruler-tick.is-major { width: 3px; border: 0; background: #756d54; clip-path: polygon(0 0, 100% 0, 38% 100%); }
+  & .hour-dial-bar::after { inset-inline: 23%; border-radius: 45% 15% 35% 15% / 3px; }
+  & .hour-dial-bar[data-current]::after { background: #a34a36; }
+  & #hour-marker, & .probe-line::before { background: #a34a36; }
+  & .probe-line { border-color: #a34a36; }
+  & #hour-marker::before, & .probe-line::before { border-radius: 1px; width: 7px; height: 7px; }
+  & :is(.probe-time, .more-pages, .axis-controls) { border-radius: 1px 4px 1px 3px; }
+  & .probe-time { background: #783f32; color: #fff5d8; }
+  & .more-pages { border-style: double; border-width: 3px; font-family: var(--world-display); }
+  & :is(.inspector, #settings-dialog, .date-popover, .overflow-list) { border-radius: 2px 9px 2px 4px; }
+  & :is(.circular-heading h2, .heatmap-heading h2) { font-weight: 600; font-size: 26px; letter-spacing: .075em; }
+  & .circular-guide { stroke-dasharray: 24 2 1 2; }
+  & .heatmap-cell { border-radius: 1px 2px 1px 3px; }
+  & #activity-heatmap { --heat-0: #e8ddc5; --heat-1: #cdd0af; --heat-2: #a3b08c; --heat-3: #758a69; --heat-4: #465c4b; }
+}
+
+/* Field notebook on a handheld: a moulded shell, green map display and stepped keys. */
+html[data-appearance-theme="pokedex"] {
+  & body {
+    background-image: radial-gradient(#6d806423 .8px, transparent 1px);
+    background-size: 12px 12px;
+  }
+  & #canvas::before {
+    background-position: left var(--gutter) top 0, right var(--gutter) top 26px;
+    background-size: min(33vw, 280px) auto, min(42vw, 440px) auto;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 42' shape-rendering='crispEdges'%3E\
+      %3Cpath fill='%23485a4e' d='M0 0h280v4h-45v4h-7v4h-7v4h-7v4h-7v4h-7v4h-92v7H9v-4H4v-4H0z'/%3E\
+      %3Cpath fill='%23bd5058' d='M0 0h266v2h-35v4h-7v4h-7v4h-7v4h-7v4h-7v3H99v7H10v-4H6v-4H0z'/%3E\
+      %3Cpath fill='%23e39389' d='M13 21h74v2H13zm96-4h71v2h-71z'/%3E\
+      %3Cpath fill='%23783d41' d='M16 6h38v4H16zm43 0h5v4h-5zm10 0h5v4h-5z'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 110' fill='none' shape-rendering='crispEdges'%3E\
+      %3Cg stroke='%23718671' stroke-width='2' opacity='.25'%3E%3Cpath stroke-dasharray='4 4' d='M0 79h35V61h40V49h56v29h41V57h42V35h38V20h66'/%3E\
+      %3Cpath d='M26 86h16v-8H26zm98-32h16V42h-16zm82-13h15V29h-15zM304 26h22V14h-22z'/%3E%3C/g%3E\
+      %3Cg fill='%23879d7d' opacity='.20'%3E%3Cpath id='t' d='M49 17h4v4h3v4h3v4H43v-4h3v-4h3zm0 12h4v3h-4z'/%3E%3Cuse href='%23t' x='15' y='-7'/%3E%3Cuse href='%23t' x='92' y='-13'/%3E%3Cuse href='%23t' x='177' y='51'/%3E%3Cuse href='%23t' x='191' y='47'/%3E%3Cuse href='%23t' x='209' y='57'/%3E\
+      %3Cpath d='M286 61h3v2h12v-2h3v4h-18zm21 4h3v2h12v-2h3v4h-18zm-29 7h3v2h12v-2h3v4h-18z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  & .axis-line { border-top: 2px solid #61745b; }
+  & .axis-track {
+    top: 0;
+    height: 32px;
+    border: 2px solid #46594d;
+    border-radius: 0;
+    background: repeating-linear-gradient(90deg, #879a75 0 4px, transparent 4px 9px) left center / 100% 2px no-repeat,
+                #d6deba;
+    box-shadow: inset 0 2px #edf2d9, inset 0 -2px #b6c5a2, 2px 2px #7b8d74;
+  }
+  & .axis-track::before, & .axis-track::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    width: 5px;
+    height: 9px;
+    background: #dfebc8;
+    border: 2px solid #576850;
+  }
+  & .axis-track::before { left: -6px; }
+  & .axis-track::after { right: -6px; }
+  & .block {
+    top: 5px;
+    height: 22px;
+    background: var(--tone);
+    box-shadow: inset 0 2px #f5f6d766, inset 0 -3px #31473b55;
+  }
+  & .event-tag {
+    border-radius: 0;
+    background: color-mix(in srgb, var(--tone) 14%, #f8f8e6);
+    border: 1px solid color-mix(in srgb, var(--tone) 47%, #47584b);
+    box-shadow: 2px 2px #728070, inset 0 -2px #aab79f8a;
+  }
+  & .event-tag.icon-only, & .event-tag .site-icon { border-radius: 0; }
+  & .event-tag .site-icon { box-shadow: 1px 1px #66786955; }
+  & .event-tag:is(.site-highlighted, :hover, :focus-visible) {
+    background: #f9f1d5;
+    border-color: #994350;
+    box-shadow: 2px 2px #a94652, inset 0 -2px #d0bc9d;
+  }
+  & .event-link { stroke-opacity: .63; stroke-dasharray: 3 2; }
+  & .event-anchor { stroke: #54644f; stroke-width: 1; }
+  & .axis-ticks { font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+  & .ruler-tick.is-major { border-left-width: 2px; height: 9px; }
+  & .ruler-tick.is-major::after {
+    content: ""; position: absolute; background: #53664f;
+    width: 4px; height: 3px; bottom: -1px; left: -3px;
+  }
+  & :is(.axis-controls, .more-pages, .date-popover, #settings-dialog, .inspector, .overflow-list) {
+    border: 2px solid #576856;
+    border-radius: 2px;
+    box-shadow: 3px 3px #94a38c;
+  }
+  & :is(.axis-controls, .more-pages) { font-family: var(--world-display); }
+  & .axis-controls { padding: 1px; }
+  & :is(.date-step,.date-step-face) { border-radius: 5px; }
+  & .hour-dial-bar::after { border-radius: 0; inset-inline: 15%; box-shadow: inset 0 -5px #465b4755; }
+  & .hour-dial-bar[data-lit]::after { background: #879e76; }
+  & .hour-dial-bar[data-current]::after { background: #a73a48; }
+  & #hour-marker, & .probe-line::before { background: #ae3c4b; }
+  & #hour-marker::before, & .probe-line::before { border-radius: 0; }
+  & .probe-line { border-color: #ae3c4b; }
+  & .probe-time { border-radius: 0; background: #304d42; color: #f8f7dd; }
+  & .circular-guide { stroke-dasharray: 2 5; }
+  & .heatmap-cell { border-radius: 0; }
+  & #activity-heatmap { --heat-0: #dce3c9; --heat-1: #bccca2; --heat-2: #92aa80; --heat-3: #618363; --heat-4: #3a5a49; }
+}
+
+/* Motion only follows an action. Every effect ends with the interaction. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-appearance-theme="cyberpunk"] {
+    & .scene:is(.dragging, [data-date-motion]) .axis-track { --lip-light: #a0c7bf; }
+  }
+  html[data-appearance-theme="jianghu"] {
+    & .event-tag.site-highlighted::after { animation: world-ink 320ms ease-out; transform-origin: top; }
+    & .scene[data-date-motion] .axis-track::before,
+    & .scene[data-date-motion] .axis-track::after { animation: world-spindle 300ms ease-out; }
+  }
+  html[data-appearance-theme="pokedex"] {
+    & .event-tag:active:not(:disabled) { transform: none; box-shadow: 1px 1px #576853; }
+    & .scene.zoomed .axis-track::before, & .scene.zoomed .axis-track::after { animation: world-route 180ms steps(2, end); }
+    & .scene[data-date-motion] .axis-track::after { animation: world-waypoint 240ms steps(3, end); }
+  }
+  @keyframes world-ink { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+  @keyframes world-spindle { from { box-shadow: inset 4px 0 #af936e; } to { box-shadow: inset 2px 0 #ad9876; } }
+  @keyframes world-route { from { translate: 0 -3px; } to { translate: 0; } }
+  @keyframes world-waypoint { from { translate: -6px 0; } to { translate: 0; } }
+}
+
+html[data-embed="timeline"] #canvas::before { display: none; }
