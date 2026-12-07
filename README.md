@@ -9,11 +9,10 @@
 
 <p align="center">
   <a href="https://github.com/XXXia-art/pageago/stargazers"><img src="https://img.shields.io/github/stars/XXXia-art/pageago?style=social" alt="PageAgo 的 GitHub Star 数量"></a>
-  <a href="https://github.com/XXXia-art/pageago/issues?q=is%3Aissue%20is%3Aopen%20label%3Atheme-submission"><img src="https://img.shields.io/github/issues-raw/XXXia-art/pageago/theme-submission?style=social&amp;label=Theme%20submissions" alt="Open theme submissions"></a>
 </p>
 
 <p align="center">
-  <a href="https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=zh-CN">安装</a> · <a href="CONTRIBUTING.md">自己造一套</a> · <a href="https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml">投稿主题</a> · <a href="README.en.md">English</a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=zh-CN">安装</a> · <a href="CONTRIBUTING.md">自己造一套</a> · <a href="https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1">投稿主题</a> · <a href="README.en.md">English</a>
 </p>
 
 ![拖动刻度，从全天缩放到夜间的一小时，书房随之亮灯。悬停查看网页标题，再回到全天。演示使用合成记录。](docs/media/pageago-interactions.gif)
@@ -42,9 +41,11 @@ python build.py --in-place --demo-date 2026-12-02
 
 ## 制作并投稿主题
 
-主题是标准的 `.pageago-theme` 文件包（本质是 ZIP），可以自定义配色、字体、时间轴路线、分时场景图和拨动音效。从[起步主题](community/examples/starter/starter.pageago-theme)开始，在扩展的「主题库 → 投稿」里预览，满意后直接提交审核。审核通过后，所有用户刷新「社区」即可安装——投稿不需要会 Git，作品也只对维护者可见。只想先聊设计、或扩展是离线构建时，改用 [主题投稿表](https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml)。
+主题是标准的 `.pageago-theme` 文件包（本质是 ZIP），可以自定义配色、字体、时间轴路线、分时场景图和拨动音效。从[起步主题](community/examples/starter/starter.pageago-theme)开始，在扩展的「主题库 → 导入」里预览。
 
-字段说明、投稿流程、以及自己部署一套主题服务见 [community/README.md](community/README.md)。
+想让主题出现在社区？做法和 Obsidian 的社区主题一样：把主题包放进**你自己的 GitHub 仓库**，再向本项目提交一个 Pull Request，在 [`community/themes.json`](community/themes.json) 里加一条指向你仓库的记录。CI 会检查格式和许可证，维护者审核画面和素材授权，合并后所有用户就能在「社区」里安装。
+
+字段说明、收录步骤、更新与下架规则见 [community/README.md](community/README.md)。
 
 ## 数据保留在本机
 

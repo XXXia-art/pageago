@@ -9,13 +9,12 @@
 
 <p align="center">
   <a href="https://github.com/XXXia-art/pageago/stargazers"><img src="https://img.shields.io/github/stars/XXXia-art/pageago?style=social" alt="PageAgo GitHub star count"></a>
-  <a href="https://github.com/XXXia-art/pageago/issues?q=is%3Aissue%20is%3Aopen%20label%3Atheme-submission"><img src="https://img.shields.io/github/issues-raw/XXXia-art/pageago/theme-submission?style=social&amp;label=Theme%20submissions" alt="Open theme submissions"></a>
 </p>
 
 <p align="center">
   <a href="https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=en-US">Install</a>
   &nbsp; · &nbsp; <a href="CONTRIBUTING.md#english-summary">Build your own</a>
-  &nbsp; · &nbsp; <a href="https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml">Submit a theme</a>
+  &nbsp; · &nbsp; <a href="https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1">Submit a theme</a>
   &nbsp; · &nbsp; <a href="README.md">简体中文</a>
 </p>
 
@@ -45,9 +44,11 @@ Building needs Python 3.10+; tests need Node.js 22+. There are no npm dependenci
 
 ## Make and submit a theme
 
-A theme is a `.pageago-theme` package (a ZIP) that can restyle the palette, font, timeline path, time-of-day scenes and dial sounds. Start from the [starter theme](community/examples/starter/starter.pageago-theme), preview it in *Theme library → Submit*, then submit for review right there — the primary path. It needs no Git, and the package stays visible only to the maintainer until it is approved, after which it appears in every user's community catalog. If you only want to discuss a design, or your build is offline-only, use the [theme submission form](https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml) instead.
+A theme is a `.pageago-theme` package (a ZIP) that can restyle the palette, font, timeline path, time-of-day scenes and dial sounds. Start from the [starter theme](community/examples/starter/starter.pageago-theme) and preview it in *Theme library → Import*.
 
-Field reference, review flow and hosting your own catalog: [community/README.md](community/README.md).
+To get it into the community library, do what Obsidian's community themes do: keep the package in **your own GitHub repository**, then open a pull request that adds one entry to [`community/themes.json`](community/themes.json) pointing at it. CI checks the format and the license; a maintainer reviews the artwork and asset rights; once merged, everyone can install it from the *Community* tab.
+
+Field reference, submission steps, and update and removal rules: [community/README.md](community/README.md).
 
 ## Your data stays on your device
 

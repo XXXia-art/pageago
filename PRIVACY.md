@@ -14,6 +14,8 @@
 
 记录、主题和偏好保存在本机。此版本没有账户、云同步或遥测。PageAgo 不会将浏览记录发送给开发者、广告商或其他第三方，也不会出售这些记录。网站图标取自浏览器本机缓存或扩展附带的素材。点击记录中的网址会让浏览器打开你选中的网站。
 
+记录与显示时间轴不联网。如果你使用的版本带有社区主题库，只有在你打开「主题库 → 社区」或预览、安装社区主题时，扩展才会向 GitHub 的 `raw.githubusercontent.com` 请求主题清单和作者仓库里的主题包。请求不含 Cookie，也不含任何浏览记录，但 GitHub 会看到你的 IP 地址和请求的文件。
+
 ## 你的控制选项
 
 - **查看与暂停**。从工具栏打开 PageAgo 即可查看时间轴。在右下角「设置」中可以随时暂停记录。已有记录继续保留，达到约 8 MiB 的容量阈值时也会暂停。
@@ -31,6 +33,8 @@ This policy covers the default PageAgo 0.1.1 extension package. Last updated Dec
 Window focus, minimized state and the system’s idle or lock state determine when time is counted. PageAgo excludes private windows, background tabs and internal browser pages. It does not read keystrokes, page contents, forms, cookies or earlier browser history.
 
 Records, themes and preferences are stored locally. This package has no accounts, cloud sync or telemetry. PageAgo does not send browsing records to its developers, advertisers or other third parties, or sell them. Site icons come from bundled assets or the browser’s local cache. Selecting a recorded link opens that website in your browser.
+
+Recording and viewing the timeline make no network requests. If your build includes the community theme library, the extension contacts GitHub's `raw.githubusercontent.com` only when you open *Theme library → Community*, or preview or install a community theme, to read the theme list and the author's package. Requests carry no cookies and no browsing records, but GitHub can see your IP address and the files requested.
 
 Use the toolbar to view your timeline and Settings to pause recording. Existing records are retained when paused. Recording also pauses near the 8 MiB limit. In page details you can delete one interval or that URL’s visits on a selected day. Clearing all records in Settings pauses the recorder. Uninstalling the extension removes its local data from that profile.
 
