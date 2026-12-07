@@ -42,7 +42,7 @@ python build.py --in-place --demo-date 2026-12-02
 
 ## 制作并投稿主题
 
-主题是标准的 `.pageago-theme` 文件包（本质是 ZIP），可以自定义配色、字体、时间轴路线、分时场景图和拨动音效。从[江岸环行示例](community/examples/riverline/riverline.pageago-theme)开始，在扩展的「主题库 → 投稿」里预览，满意后直接提交审核。审核通过后，所有用户刷新「社区」即可安装——投稿不需要会 Git，作品也只对维护者可见。只想先聊设计、或扩展是离线构建时，改用 [主题投稿表](https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml)。
+主题是标准的 `.pageago-theme` 文件包（本质是 ZIP），可以自定义配色、字体、时间轴路线、分时场景图和拨动音效。从[起步主题](community/examples/starter/starter.pageago-theme)开始，在扩展的「主题库 → 投稿」里预览，满意后直接提交审核。审核通过后，所有用户刷新「社区」即可安装——投稿不需要会 Git，作品也只对维护者可见。只想先聊设计、或扩展是离线构建时，改用 [主题投稿表](https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml)。
 
 字段说明、投稿流程、以及自己部署一套主题服务见 [community/README.md](community/README.md)。
 

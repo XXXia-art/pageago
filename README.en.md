@@ -45,7 +45,7 @@ Building needs Python 3.10+; tests need Node.js 22+. There are no npm dependenci
 
 ## Make and submit a theme
 
-A theme is a `.pageago-theme` package (a ZIP) that can restyle the palette, font, timeline path, time-of-day scenes and dial sounds. Start from the [Riverline example](community/examples/riverline/riverline.pageago-theme), preview it in *Theme library → Submit*, then submit for review right there — the primary path. It needs no Git, and the package stays visible only to the maintainer until it is approved, after which it appears in every user's community catalog. If you only want to discuss a design, or your build is offline-only, use the [theme submission form](https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml) instead.
+A theme is a `.pageago-theme` package (a ZIP) that can restyle the palette, font, timeline path, time-of-day scenes and dial sounds. Start from the [starter theme](community/examples/starter/starter.pageago-theme), preview it in *Theme library → Submit*, then submit for review right there — the primary path. It needs no Git, and the package stays visible only to the maintainer until it is approved, after which it appears in every user's community catalog. If you only want to discuss a design, or your build is offline-only, use the [theme submission form](https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml) instead.
 
 Field reference, review flow and hosting your own catalog: [community/README.md](community/README.md).
 

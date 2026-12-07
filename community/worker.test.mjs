@@ -29,7 +29,7 @@ function setup(t) {
 
 test('reviewed full packages round trip through the catalog and stay out of older clients', async t => {
   const {send, post} = setup(t);
-  const bytes = readFileSync(new URL('./examples/riverline/riverline.pageago-theme', import.meta.url));
+  const bytes = readFileSync(new URL('./examples/starter/starter.pageago-theme', import.meta.url));
   const example = await globalThis.PageAgoThemeArchive.parse(bytes);
   const reply = await post(example);
   assert.equal(reply.status, 201);

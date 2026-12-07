@@ -8,7 +8,7 @@ PageAgo 欢迎两类参与：**制作主题**（不用写代码，做好的作�
 
 主题是一个 `.pageago-theme` 文件，本质是标准 ZIP：一份 `manifest.json`，加上 `assets/` 里的图片和音效。它可以改变配色、字体、时间轴走向、分时场景图和拨动音效。
 
-1. 下载示例 [江岸环行](community/examples/riverline/riverline.pageago-theme)，或在扩展里打开「主题库 → 投稿 → 下载完整主题示例」。
+1. 下载示例 [起步主题](community/examples/starter/starter.pageago-theme)，或在扩展里打开「主题库 → 投稿 → 下载完整主题示例」。
 2. 解压，修改 `manifest.json` 或替换 `assets/` 中的图片。字段说明见 [主题格式](community/README.md#制作自己的主题)。
 3. 重新压缩（打开 ZIP 能直接看到 `manifest.json`），在「主题库 → 投稿」中选择文件，即可在自己的时间轴上实时预览。
 4. 满意后，**在扩展内提交是主路径**：勾选素材授权，点击「提交审核」。维护者批准后，所有用户刷新「社区」即可安装。作品文件只在审核期间对维护者可见。
@@ -73,7 +73,7 @@ npm run --prefix tests test:browser                     # 真实 Edge 交互（�
 
 ## English summary
 
-**Make a theme.** A `.pageago-theme` file is a ZIP with `manifest.json` and an `assets/` folder. Start from the [Riverline example](community/examples/riverline/riverline.pageago-theme), edit it, and load it in *Theme library → Submit* to preview. Submitting from inside the extension is the primary path: no Git, and the package is visible only to the maintainer until approved. Use the [theme submission form](https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml) for design discussions or when your build has no community service configured. Format reference: [community/README.md](community/README.md).
+**Make a theme.** A `.pageago-theme` file is a ZIP with `manifest.json` and an `assets/` folder. Start from the [starter theme](community/examples/starter/starter.pageago-theme), edit it, and load it in *Theme library → Submit* to preview. Submitting from inside the extension is the primary path: no Git, and the package is visible only to the maintainer until approved. Use the [theme submission form](https://github.com/XXXia-art/pageago/issues/new?template=theme-submission.yml) for design discussions or when your build has no community service configured. Format reference: [community/README.md](community/README.md).
 
 **Change the code.** Edit files in `src/`, then run `python build.py --in-place --demo-date 2026-12-02` and commit the regenerated `extension/` with your change; CI verifies they match. Load `extension/` as an unpacked extension, or open `output/pageago.html` for the synthetic demo. Tests are listed above; `test:browser` needs Microsoft Edge on Windows.
 

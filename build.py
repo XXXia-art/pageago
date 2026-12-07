@@ -167,7 +167,7 @@ def main(destination_root=ROOT, demo_date=None, theme_service_origin=None):
         ("activity-heatmap.js", (SRC / "activity-heatmap.js").read_text(encoding="utf-8")), ("dashboard.js", js),
     ]
     template=(SRC / "index.template.html").read_text(encoding="utf-8")
-    starter = (ROOT / "community/examples/riverline/riverline.pageago-theme").read_bytes()
+    starter = (ROOT / "community/examples/starter/starter.pageago-theme").read_bytes()
     template = template.replace("<!-- THEME ARCHIVE EXAMPLE -->", "data:application/zip;base64," + base64.b64encode(starter).decode("ascii"))
     template = template.replace("<!-- THEME SERVICE -->", f'<meta name="pageago-theme-service" content="{origin}">')
     csp="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"

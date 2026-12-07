@@ -127,20 +127,22 @@ test('dial audio stops on visible window blur and keeps mute across reopen', asy
 });
 
 test('a package owns its two cues, reuses decoded samples and stops on mute or cancellation', async () => {
-  const cue = name => 'data:audio/wav;base64,' + readFileSync(new URL(
-    `../community/examples/riverline/assets/${name}`, import.meta.url)).toString('base64');
-  const page = openDial(), sounds = {dial: cue('switch.wav'), select: cue('chime.wav')};
+  const file = name => readFileSync(new URL(`../community/examples/starter/assets/${name}`, import.meta.url));
+  const cue = name => 'data:audio/wav;base64,' + file(name).toString('base64');
+  // Expected length comes from the WAV header, so the test does not depend on a particular example's art.
+  const seconds = name => { const wav = file(name); return wav.readUInt32LE(40) / wav.readUInt32LE(28); };
+  const page = openDial(), sounds = {dial: cue('dial.wav'), select: cue('select.wav')};
   page.setCommunity({sounds});
   assert.equal(await page.audio.feedback('preview'), true);
   const dial = page.started.at(-1).buffer;
-  assert.ok(Math.abs(dial.duration - .058) < .001);
+  assert.ok(Math.abs(dial.duration - seconds('dial.wav')) < .001);
   assert.ok(dial.getChannelData(0).some(x => x > .1));
   page.advanceClock(.05);
   assert.equal(page.audio.tick(), true);
   assert.equal(page.started.at(-1).buffer, dial);
   page.advanceClock();
   assert.equal(await page.audio.feedback('page'), true);
-  assert.ok(Math.abs(page.started.at(-1).buffer.duration - .28) < .001);
+  assert.ok(Math.abs(page.started.at(-1).buffer.duration - seconds('select.wav')) < .001);
   page.setCommunity(null);
   assert.equal(page.audio.debug.activeSources, 0);
   page.setCommunity({sounds});

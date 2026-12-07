@@ -1,4 +1,4 @@
-"""Rebuild the example from manifest.json and the referenced original assets."""
+"""Rebuild starter.pageago-theme from manifest.json and the referenced assets."""
 import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 folder = Path(__file__).resolve().parent
 manifest = json.loads((folder / "manifest.json").read_text("utf-8"))
 assets = {frame["image"] for frame in manifest["scenes"]} | set(manifest["sounds"].values())
-with ZipFile(folder / "riverline.pageago-theme", "w") as output:
+with ZipFile(folder / "starter.pageago-theme", "w") as output:
     for name in ["manifest.json", *sorted(assets)]:
         info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
         info.compress_type = ZIP_DEFLATED
