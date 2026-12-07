@@ -71,9 +71,11 @@
       card.lastElementChild.textContent = card.dataset.packageKey === saved ? '使用中' :
         installed.has(card.dataset.packageKey) ? '已安装' : '';
     }
-    const known = installed.has(preview);
-    apply.textContent = previewPackage && !known ? '安装并使用' : '使用主题';
-    apply.disabled = Boolean(download) || (preview === saved && sameTheme(previewPackage, installed.get(saved) || null));
+    const installedCopy = installed.get(preview) || null;
+    const known = installedCopy !== null;
+    const updated = Boolean(previewPackage && known && !sameTheme(previewPackage, installedCopy));
+    apply.textContent = previewPackage && !known ? '安装并使用' : updated ? '更新并使用' : '使用主题';
+    apply.disabled = Boolean(download) || (preview === saved && !updated);
     byId('theme-remove').hidden = view !== 'mine' || !known;
     byId('theme-export').hidden = view !== 'mine' || !known || previewPackage?.schemaVersion !== 2;
   }
@@ -143,6 +145,21 @@
     window.TraceDialAudio?.feedback?.('preview');
   }
 
+  function syncCardVisual(card, theme) {
+    const chip = card?.querySelector('.theme-community-chip');
+    if (chip) {
+      for (const token of ['paper', 'ink', 'accent']) {
+        const color = theme?.palette?.[token];
+        if (/^#[0-9a-f]{6}$/i.test(color)) chip.style.setProperty('--chip-' + token, color);
+        else chip.style.removeProperty('--chip-' + token);
+      }
+    }
+    const author = card?.querySelector('small');
+    if (author && theme) {
+      author.textContent = theme.version ? theme.author + ' · ' + theme.version : theme.author;
+    }
+  }
+
   function appendCard(list, key, theme, onClick) {
     const card = document.createElement('button');
     card.type = 'button';
@@ -151,17 +168,13 @@
     const chip = document.createElement('span');
     chip.className = 'theme-community-chip';
     chip.setAttribute('aria-hidden', 'true');
-    for (const token of ['paper', 'ink', 'accent']) {
-      const color = theme.palette?.[token];
-      if (/^#[0-9a-f]{6}$/i.test(color)) chip.style.setProperty('--chip-' + token, color);
-    }
     const copy = document.createElement('span');
     const title = document.createElement('strong');
     const author = document.createElement('small');
     title.textContent = theme.name;
-    author.textContent = theme.author + ' · ' + theme.version;
     copy.append(title, author);
     card.append(chip, copy, document.createElement('span'));
+    syncCardVisual(card, theme);
     card.addEventListener('click', onClick);
     list.append(card);
   }
@@ -175,9 +188,6 @@
 
   async function previewFromCatalog(item) {
     const key = galleryKey(item.id);
-    // An installed copy stays as installed; a theme that is only previewed is fetched again each time.
-    const cached = installed.get(key);
-    if (cached) return select(key, cached);
     cancelDownload();
     const request = new AbortController();
     download = request;
@@ -185,7 +195,11 @@
     render();
     try {
       const theme = await service.get(item.id, {signal: request.signal});
-      if (download === request) select(key, theme);
+      if (download === request) {
+        const card = [...byId('theme-catalog-list').children].find(node => node.dataset.packageKey === key);
+        syncCardVisual(card, theme);
+        select(key, theme);
+      }
     } catch (err) {
       if (download === request) message(status, err.message || '无法载入，请重试。');
     } finally {

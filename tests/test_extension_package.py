@@ -70,9 +70,9 @@ class ExtensionPackageTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(argparse.ArgumentTypeError):
                 build.parse_theme_registry(invalid)
         with package_workspace() as root:
-            registry = "https://raw.githubusercontent.com/XXXia-art/pageago/main/community/themes.json"
+            registry = build.DEFAULT_THEME_REGISTRY
             origin = "https://raw.githubusercontent.com"
-            build.main(root, theme_registry=registry)
+            build.main(root)
             with zipfile.ZipFile(root / "output/pageago-extension.zip") as archive:
                 manifest = json.loads(archive.read("manifest.json"))
                 self.assertNotIn("host_permissions", manifest)
@@ -83,8 +83,9 @@ class ExtensionPackageTests(unittest.TestCase):
                 self.assertLess(html.index('src="theme-package.js"'), html.index('src="theme-library.js"'))
 
     def test_offline_build_allows_no_network_connections(self):
+        self.assertIsNone(build.parse_args(["--in-place", "--no-theme-registry"]).theme_registry)
         with package_workspace() as root:
-            build.main(root)
+            build.main(root, theme_registry=None)
             with zipfile.ZipFile(root / "output/pageago-extension.zip") as archive:
                 manifest = json.loads(archive.read("manifest.json"))
                 self.assertIn("connect-src 'none';", manifest["content_security_policy"]["extension_pages"])
@@ -279,8 +280,14 @@ class ExtensionPackageTests(unittest.TestCase):
                     self.assertEqual(archive.read(name), (SOURCE / "vendor" / name).read_bytes(), name)
                 for name in manifest["icons"].values():
                     self.assertEqual(archive.read(name), (SOURCE / "assets" / "pageago" / name).read_bytes(), name)
-                for name in {"manifest.json", "RECORDER.md", worker, *imports}:
+                for name in {"RECORDER.md", worker, *imports}:
                     self.assertEqual(archive.read(name), (SOURCE / "src" / name).read_bytes(), name)
+                source_manifest = json.loads((SOURCE / "src" / "manifest.json").read_text(encoding="utf-8"))
+                expected_policy = source_manifest["content_security_policy"]["extension_pages"].replace(
+                    "connect-src 'none'", "connect-src https://raw.githubusercontent.com"
+                )
+                source_manifest["content_security_policy"]["extension_pages"] = expected_policy
+                self.assertEqual(manifest, source_manifest)
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ SRC = HERE / "src"                       # build inputs: source js/css and the e
 EXTENSION_STATIC = ("manifest.json", "worker.js", "recorder-core.mjs", "RECORDER.md")
 VENDOR_NOTICES = ("tldts.LICENSE", "tldts.NOTICE.json", "three.LICENSE", "three.NOTICE.json")
 ICON_SIZES = (16, 32, 48, 128)
+DEFAULT_THEME_REGISTRY = "https://raw.githubusercontent.com/XXXia-art/pageago/main/community/themes.json"
 
 
 def packed(value):
@@ -120,7 +121,7 @@ def registry_origin(url):
     return f"{parsed.scheme}://{parsed.hostname}" + (f":{parsed.port}" if parsed.port else "")
 
 
-def main(destination_root=ROOT, demo_date=None, theme_registry=None):
+def main(destination_root=ROOT, demo_date=None, theme_registry=DEFAULT_THEME_REGISTRY):
     registry = parse_theme_registry(theme_registry) if theme_registry else ""
     origin = registry_origin(registry) if registry else ""
     icons=json.loads((HERE / "assets/site_icons.json").read_text(encoding="utf-8"))["icons"]
@@ -226,7 +227,11 @@ def parse_args(argv=None):
     destination.add_argument("--output-dir", type=Path, help="output root; writes output/ and extension/ beneath it")
     destination.add_argument("--in-place", action="store_const", const=ROOT, dest="output_dir", help="explicitly overwrite generated files in the repository; back up existing edits first")
     parser.add_argument("--demo-date", type=parse_demo_date, help="fixed reference date (YYYY-MM-DD); generate the previous seven days in UTC")
-    parser.add_argument("--theme-registry", type=parse_theme_registry, help="URL of the community registry (themes.json on raw.githubusercontent.com); omitted for offline builds")
+    registry = parser.add_mutually_exclusive_group()
+    registry.add_argument("--theme-registry", default=DEFAULT_THEME_REGISTRY, type=parse_theme_registry,
+                          help="URL of the community registry (themes.json on raw.githubusercontent.com); defaults to the official registry")
+    registry.add_argument("--no-theme-registry", action="store_const", const=None, dest="theme_registry",
+                          help="omit the community registry for a fully offline build")
     return parser.parse_args(argv)
 
 

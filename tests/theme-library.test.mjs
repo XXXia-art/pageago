@@ -38,8 +38,8 @@ const example = {schemaVersion: 1, id: 'tidal-paper', author: 'Test artist', nam
   version: '1.0.0', palette: {paper: '#eaf1ec', ink: '#203934', accent: '#41695c'}, shape: 'soft', font: 'serif'};
 const releaseId = 'tidal-paper-community';
 const gallery = theme => ({configured: () => true,
-  list: async () => ({themes: [{...theme, id: releaseId}], nextCursor: null}),
-  get: async () => structuredClone(theme)});
+  list: async () => ({themes: [{id: releaseId, name: theme.name, author: theme.author}], nextCursor: null}),
+  get: async () => structuredClone({...theme, id: releaseId})});
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 const view = (page, key) => page.click('[data-view="' + key + '"]');
 async function chooseFile(page, theme) {
@@ -61,8 +61,10 @@ test('catalog preview cancels, installs offline, and remains selectable after sw
   view(page, 'community');
   await settle();
   const card = '#theme-catalog-list [data-package-key]';
+  assert.equal(page.document.querySelector(`${card} small`).textContent, example.author);
   page.click(card);
   await settle();
+  assert.equal(page.document.querySelector(`${card} small`).textContent, `${example.author} · ${example.version}`);
   assert.equal(page.theme(), 'community');
   assert.equal(page.document.documentElement.style.getPropertyValue('--community-paper'), example.palette.paper);
   assert.equal(page.localStorage.length, 0);
@@ -87,6 +89,52 @@ test('catalog preview cancels, installs offline, and remains selectable after sw
   restored.click('#theme-remove');
   assert.equal(restored.theme(), 'paper');
   assert.equal(restored.document.querySelectorAll('#theme-installed-list button').length, 0);
+});
+
+test('clicking an installed theme in Community fetches the latest repo version and allows updating in place', async t => {
+  let remote = {...example, id: releaseId, version: '1.0.0'};
+  const service = {
+    configured: () => true,
+    list: async () => ({themes: [{id: releaseId, name: remote.name, author: remote.author}], nextCursor: null}),
+    get: async () => structuredClone(remote),
+  };
+  const page = fixture(t, {}, service);
+  page.open();
+  view(page, 'community');
+  await settle();
+  const card = '#theme-catalog-list [data-package-key]';
+  page.click(card);
+  await settle();
+  page.apply();
+  assert.equal(page.document.documentElement.style.getPropertyValue('--community-paper'), '#eaf1ec');
+
+  // When the remote package has not changed, previewing it again keeps Apply disabled.
+  page.open();
+  view(page, 'community');
+  await settle();
+  page.click(card);
+  await settle();
+  const applyButton = page.document.getElementById('theme-library-apply');
+  assert.equal(applyButton.disabled, true);
+  page.close();
+
+  // Author pushes an update to their repository without changing the registry entry.
+  remote = {...remote, version: '1.1.0', palette: {...remote.palette, paper: '#dce9e2'}};
+  page.open();
+  view(page, 'community');
+  await settle();
+  page.click(card);
+  await settle();
+  assert.equal(page.document.querySelector(`${card} small`).textContent, `${remote.author} · 1.1.0`);
+  assert.equal(page.document.documentElement.style.getPropertyValue('--community-paper'), '#dce9e2');
+  assert.equal(applyButton.disabled, false);
+  assert.equal(applyButton.textContent, '更新并使用');
+  page.apply();
+
+  const restored = fixture(t, {...page.localStorage});
+  assert.equal(restored.document.documentElement.style.getPropertyValue('--community-paper'), '#dce9e2');
+  restored.open();
+  assert.equal(restored.document.querySelector('#theme-installed-list button small').textContent, `${remote.author} · 1.1.0`);
 });
 
 test('an interrupted fetch cannot replace a later choice or save anything', async t => {

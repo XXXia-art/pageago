@@ -70,4 +70,4 @@
 python build.py --in-place --theme-registry https://raw.githubusercontent.com/你的用户名/你的仓库/main/community/themes.json
 ```
 
-该地址必须位于 `raw.githubusercontent.com`，并以 `.json` 结尾；构建只放行这一个主机，扩展的内容安全策略里的 `connect-src` 也只含它。本机调试可以用 `http://127.0.0.1:端口/路径.json`，由你自己的静态服务器按 `/<用户名>/<仓库>/HEAD/theme.pageago-theme` 的路径提供文件。不加这个参数时，构建的扩展完全离线，主题库里没有「社区」内容。
+该地址必须位于 `raw.githubusercontent.com`，并以 `.json` 结尾；构建只放行这一个主机，扩展的内容安全策略里的 `connect-src` 也只含它。本机调试可以用 `http://127.0.0.1:端口/路径.json`，由你自己的静态服务器按 `/<用户名>/<仓库>/HEAD/theme.pageago-theme` 的路径提供文件。默认构建连接本项目的清单；若想构建完全离线、不连接社区主题库的版本，可传入 `--no-theme-registry`。
