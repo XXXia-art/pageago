@@ -19,41 +19,10 @@
 </p>
 
 <p align="center">
-  <a href="#核心特性">核心特性</a> · <a href="#快速安装">快速安装</a> · <a href="#场景与沙盒舞台">主题与 3D 舞台</a> · <a href="#隐私与安全边界">隐私边界</a> · <a href="#架构与源码构建">源码构建</a> · <a href="README.en.md">English</a>
+  <a href="#快速安装">快速安装</a> · <a href="#场景与沙盒舞台">场景与主题</a> · <a href="#架构与源码构建">源码构建</a> · <a href="#隐私与安全边界">隐私边界</a> · <a href="README.en.md">English</a>
 </p>
 
 ![拖动刻度，从全天缩放到夜间的一小时，书房随之亮灯。悬停查看网页标题，再回到全天。演示使用合成记录。](docs/media/pageago-interactions.gif)
-
----
-
-## 核心特性
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>无级缩放时间轴与瞬时检索</strong><br>
-      滚轮或触控板捏合可直达 <strong>30 分钟</strong>精度，最多 8 层标签自动避让与聚合；内置离线域名解析为每个站点动态分配高辨识度的低饱和配色，按 <code>/</code> 即可在页内秒搜当日网页。
-    </td>
-    <td width="50%" valign="top">
-      <strong>随时刻呼吸的拟物视听细节</strong><br>
-      30 格时刻拨盘联动下方书房的日照投射、纱帘开合与台灯光晕；左下角配备本地 Three.js 渲染的 <strong>3D 实体翻转日期键帽</strong>，拨动刻度时由 Web Audio 实时合成清脆机械拨轮声。
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>多维并集统计与精细删改</strong><br>
-      下方提供按区间并集精确去重的<strong>日 / 周 / 月环形活动圆盘</strong>与<strong>全年浏览强度热力图</strong>，点击区间可一键回溯至主时间轴；支持按单次访问或单日批量删除（带 10 秒撤销）及 JSON 导入导出。
-    </td>
-    <td width="50%" valign="top">
-      <strong>无上限的沙盒交互主题生态</strong><br>
-      开箱提供纯粹克制的<strong>暖纸默认主题</strong>；社区主题则按需运行在进程级隔离的 <code>&lt;iframe sandbox="allow-scripts"&gt;</code> 舞台中，可自由定义配色、异形时间轴乃至 <strong>Three.js 3D 交互场景</strong>。
-    </td>
-  </tr>
-</table>
-
-<p align="center">
-  <img src="docs/media/pageago-overview.jpg" width="92%" alt="日/周/月环形活动统计与全年浏览强度热力图（合成演示数据）">
-</p>
 
 ---
 
@@ -65,7 +34,7 @@
 | **[GitHub Releases 离线包](https://github.com/XXXia-art/pageago/releases)** | Chrome / Edge 120+ | 下载 `.zip` 并解压，在扩展管理页开启「开发者模式」后加载 |
 | **直接加载仓库目录** | Chrome / Edge 120+ | 克隆本仓库，在 `edge://extensions` 或 `chrome://extensions` 选择 [`extension/`](extension/) |
 
-> **上手提示**：为尊重隐私，安装后默认处于**暂停**状态。点击浏览器工具栏的 PageAgo 图标打开面板，在右下角 **「设置 → 开始记录」** 中开启后才开始记录此后访问。
+> **上手提示**：安装后默认处于**暂停**状态。点击浏览器工具栏的 PageAgo 图标打开面板，在右下角 **「设置 → 开始记录」** 中开启后才开始记录此后访问。
 
 ---
 
@@ -85,16 +54,6 @@ PageAgo 默认仅内置一套纯粹的**暖纸主题**与随时刻实时变换�
 
 ---
 
-## 隐私与安全边界
-
-PageAgo 从 Manifest V3 权限层保证了数据只属于你本机：
-
-- **零内容注入、零主机权限**：不声明 `host_permissions` 或 `content_scripts`，不读取任何网页正文、表单输入、密码、Cookie 或安装前的浏览器历史，且完全排除无痕窗口（`incognito: not_allowed`）。
-- **仅计量有效前台窗口**：仅当普通浏览器窗口处于系统焦点、未最小化且操作系统 `idle` 状态活跃（60 秒阈值）时，记录当前活跃 HTTP(S) 标签页的 URL（自动剥离账号密码字段）、标题与起止时间；达到 8 MiB 容量上限时自动安全暂停，绝不静默丢弃旧记录。
-- **记录与回看全程离线**：记录引擎与时间轴渲染不发起任何网络请求，站点图标仅读取浏览器本地缓存或内置素材。完整设计见 [计时与恢复机制 (`src/RECORDER.md`)](src/RECORDER.md) 与 [隐私政策 (`PRIVACY.md`)](PRIVACY.md)。
-
----
-
 ## 架构与源码构建
 
 运行时**零 npm 依赖**（构建需 Python 3.10+，开发测试需 Node.js 22+）：
@@ -102,8 +61,8 @@ PageAgo 从 Manifest V3 权限层保证了数据只属于你本机：
 ```text
 src/         核心源码（时间轴、动态书房、统计图表、沙盒舞台运行时与后台 Service Worker）
 extension/   由 build.py 生成的可直接加载 Manifest V3 扩展目录（CI 强制校验与 src/ 字节一致）
-community/   社区主题清单 themes.json、3D 舞台起步模板、本地联调服务与静态安全扫描器
-assets/      离线站点图标集、书房分层 WebP 素材、字体与品牌视觉
+community/   社区主题清单 themes.json、起步舞台模板、本地联调服务与静态安全扫描器
+assets/      离线站点图标集、书房分层 WebP 素材与品牌视觉
 vendor/      离线锁定的 Three.js 与 tldts（不依赖任何外部 CDN）
 tests/       Python 打包可复现测试、Node 核心/隐私/主题单元测试与 Edge 真机自动化测试
 ```
@@ -118,6 +77,16 @@ npm run --prefix tests test:themes                  # 运行主题规范、沙�
 ```
 
 更多开发约定、真机浏览器测试与 Fork 自定义主题源说明见 [CONTRIBUTING.md](CONTRIBUTING.md)；完整界面交互规格见 [docs/interaction.md](docs/interaction.md)，JSON 导入导出规范见 [docs/import-format.md](docs/import-format.md)。
+
+---
+
+## 隐私与安全边界
+
+PageAgo 从 Manifest V3 权限层保证了数据只属于你本机：
+
+- **零内容注入、零主机权限**：不声明 `host_permissions` 或 `content_scripts`，不读取任何网页正文、表单输入、密码、Cookie 或安装前的浏览器历史，且完全排除无痕窗口（`incognito: not_allowed`）。
+- **仅计量有效前台窗口**：仅当普通浏览器窗口处于系统焦点、未最小化且操作系统 `idle` 状态活跃（60 秒阈值）时，记录当前活跃 HTTP(S) 标签页的 URL（自动剥离账号密码字段）、标题与起止时间；达到 8 MiB 容量上限时自动安全暂停，绝不静默丢弃旧记录。
+- **记录与回看全程离线**：记录引擎与时间轴渲染不发起任何网络请求，站点图标仅读取浏览器本地缓存或内置素材。完整设计见 [计时与恢复机制 (`src/RECORDER.md`)](src/RECORDER.md) 与 [隐私政策 (`PRIVACY.md`)](PRIVACY.md)。
 
 ---
 
