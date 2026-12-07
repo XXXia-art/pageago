@@ -11,12 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=en-US"><img src="https://img.shields.io/badge/Edge_Add--ons-Install-786750?style=flat-square&labelColor=3f403b" alt="Install from Microsoft Edge Add-ons"></a>
-  <a href="https://github.com/XXXia-art/pageago/releases"><img src="https://img.shields.io/github/v/release/XXXia-art/pageago?style=flat-square&label=Release&labelColor=3f403b&color=786750" alt="GitHub Release"></a>
-  <a href="https://github.com/XXXia-art/pageago/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/XXXia-art/pageago/ci.yml?branch=main&style=flat-square&label=CI&labelColor=3f403b&color=5f7358" alt="CI Status"></a>
-  <a href="PRIVACY.md#english"><img src="https://img.shields.io/badge/Storage-100%25_Local-786750?style=flat-square&labelColor=3f403b" alt="100% Local Storage"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-786750?style=flat-square&labelColor=3f403b" alt="MIT License"></a>
-  <a href="https://github.com/XXXia-art/pageago/stargazers"><img src="https://img.shields.io/github/stars/XXXia-art/pageago?style=flat-square&label=Stars&labelColor=3f403b&color=786750" alt="GitHub Stars"></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=en-US"><img src="https://img.shields.io/badge/Edge_Add--ons-Get-0078D4?style=flat&logo=microsoftedge&logoColor=white" alt="Install from Microsoft Edge Add-ons"></a>
+  <a href="https://github.com/XXXia-art/pageago/releases"><img src="https://img.shields.io/github/v/release/XXXia-art/pageago?style=flat&label=Release&color=0969DA" alt="GitHub Release"></a>
+  <a href="https://github.com/XXXia-art/pageago/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/XXXia-art/pageago/ci.yml?branch=main&style=flat&label=CI&logo=githubactions&logoColor=white&color=2DA44E" alt="CI Status"></a>
+  <a href="PRIVACY.md#english"><img src="https://img.shields.io/badge/Storage-100%25_Local-0D9488?style=flat" alt="100% Local Storage"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6E7781?style=flat" alt="MIT License"></a>
 </p>
 
 <p align="center">

@@ -11,12 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=zh-CN"><img src="https://img.shields.io/badge/Edge_%E5%8A%A0%E8%BD%BD%E9%A1%B9-%E5%AE%89%E8%A3%85-786750?style=flat-square&labelColor=3f403b" alt="从 Microsoft Edge 加载项安装"></a>
-  <a href="https://github.com/XXXia-art/pageago/releases"><img src="https://img.shields.io/github/v/release/XXXia-art/pageago?style=flat-square&label=Release&labelColor=3f403b&color=786750" alt="GitHub Release"></a>
-  <a href="https://github.com/XXXia-art/pageago/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/XXXia-art/pageago/ci.yml?branch=main&style=flat-square&label=CI&labelColor=3f403b&color=5f7358" alt="CI Status"></a>
-  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/%E6%95%B0%E6%8D%AE-100%25_%E6%9C%AC%E6%9C%BA-786750?style=flat-square&labelColor=3f403b" alt="100% 本机存储"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-786750?style=flat-square&labelColor=3f403b" alt="MIT License"></a>
-  <a href="https://github.com/XXXia-art/pageago/stargazers"><img src="https://img.shields.io/github/stars/XXXia-art/pageago?style=flat-square&label=Stars&labelColor=3f403b&color=786750" alt="GitHub Stars"></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/pageago/lchfnbajpmjpbheggjkfojcnclkngmcg?hl=zh-CN"><img src="https://img.shields.io/badge/Edge_%E5%8A%A0%E8%BD%BD%E9%A1%B9-%E8%8E%B7%E5%8F%96-0078D4?style=flat&logo=microsoftedge&logoColor=white" alt="从 Microsoft Edge 加载项安装"></a>
+  <a href="https://github.com/XXXia-art/pageago/releases"><img src="https://img.shields.io/github/v/release/XXXia-art/pageago?style=flat&label=Release&color=0969DA" alt="GitHub Release"></a>
+  <a href="https://github.com/XXXia-art/pageago/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/XXXia-art/pageago/ci.yml?branch=main&style=flat&label=CI&logo=githubactions&logoColor=white&color=2DA44E" alt="CI Status"></a>
+  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/%E6%95%B0%E6%8D%AE-100%25_%E6%9C%AC%E6%9C%BA-0D9488?style=flat" alt="100% 本机存储"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6E7781?style=flat" alt="MIT License"></a>
 </p>
 
 <p align="center">
