@@ -15,4 +15,4 @@
 assets/brand/source/OFL.txt -text
 vendor/** -text
 extension/three* -text
-pageago/extension/tldts* -text
+extension/tldts* -text
