@@ -1,0 +1,77 @@
+name: Deploy theme stages
+
+# Publishes reviewed community web stages (Three.js / WebGL / Canvas) to GitHub Pages
+# so the extension can load them on demand inside <iframe sandbox="allow-scripts">
+# without repackaging or resubmitting the browser extension to the store.
+on:
+  push:
+    branches: [main]
+    paths:
+      - community/themes.json
+      - community/stages/**
+      - vendor/three-0.180.0.min.js
+      - .github/workflows/theme-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '25.4.0'
+
+      - name: Validate registry and stage directories
+        run: node community/check-registry.mjs
+
+      - name: Assemble approved stages site
+        shell: python {0}
+        run: |
+          import json
+          import shutil
+          from pathlib import Path
+
+          site = Path("_site/stages")
+          vendor_out = site / "vendor"
+          vendor_out.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile("vendor/three-0.180.0.min.js", vendor_out / "three.min.js")
+          shutil.copyfile("vendor/three.LICENSE", vendor_out / "three.LICENSE")
+
+          entries = json.loads(Path("community/themes.json").read_text(encoding="utf-8"))
+          count = 0
+          for item in entries:
+              stage_id = item.get("id") if isinstance(item, dict) else None
+              if stage_id:
+                  shutil.copytree(Path("community/stages") / stage_id, site / stage_id)
+                  count += 1
+          (Path("_site") / ".nojekyll").write_text("", encoding="utf-8")
+          print(f"Prepared {count} approved stage(s) for GitHub Pages.")
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6e7e0febac5b3c0c03e36 # v4.0.5

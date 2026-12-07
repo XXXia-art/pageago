@@ -1,73 +1,83 @@
 # PageAgo 社区主题
 
-社区主题库沿用 Obsidian 社区主题的做法：**作品放在作者自己的 GitHub 仓库里，本项目只维护一份清单 `themes.json`**。作者向本仓库提交一个 Pull Request，在清单里加一条指向自己仓库的记录；维护者审核后合并，用户在扩展的「主题库 → 社区」里就能看到并安装它。
+社区主题全部运行在隔离的 `<iframe sandbox="allow-scripts">` **沙盒网页舞台**中，审核合并后由本仓库的 GitHub Actions 自动发布到官方 GitHub Pages（`https://xxxia-art.github.io/pageago/stages/`）。
 
-没有服务器，没有数据库，也没有审核令牌——审核、讨论、修改、下架都发生在 Pull Request 里。
+- **创作不设上限**：无论是静态插画、动态 SVG、Canvas 2D 桌宠，还是 **Three.js 3D 场景、GLSL 着色器、物理粒子交互**，只要能在断网静态页面里运行，都可以投稿。
+- **用户按需加载，无需重发扩展商店**：主题代码不打入浏览器扩展安装包（默认扩展 0 膨胀）；只有当用户在「主题库 → 社区」中主动启用某款主题时，才按需加载对应舞台。
+- **物理隔离隐私 + 版本锁定防篡改**：沙盒不授予 `allow-same-origin`，处于独立空域渲染进程，拿不到任何 `chrome.*` 权限或本地浏览记录；主页面仅单向发送脱敏的「当前时刻」与「0–4 级活跃度」数字。所有已上线文件均经 PR 审核并锁定在官方 GitHub Pages，且强制 `connect-src 'none'` 禁止外联。
 
-## 制作自己的主题
+---
 
-1. 在扩展里打开「主题库 → 导入」，点「下载完整主题示例」，或者直接使用仓库里的[起步主题](examples/starter/starter.pageago-theme)。它是标准 ZIP，解压后根目录有一份 `manifest.json`，图片和声音在 `assets/`。
-2. 从一个明显的改动开始。将示例中的 `timeline.points` 换成 `[[0.1,0.8],[0.35,0.8],[0.65,0.2],[0.9,0.2]]`，时间轴就会沿这四个点前进。换掉 `assets/day.png`，把时间拖到 12:00，可查看自己画的白天场景；示例的白天从 06:00 到 18:00，其余时间显示 `night.png`。
-3. 选择清单和素材目录一起压缩，确保打开 ZIP 就能看见 `manifest.json`。示例也提供[可编辑的工程](examples/starter/)、[打包脚本](examples/starter/pack.py)，以及重新生成占位素材的 [make_assets.py](examples/starter/make_assets.py)。
-4. 在「主题库 → 导入」选择打包好的文件，在自己的时间轴上预览。满意后点「安装并使用」保存到本机。在「本机」选中已安装的完整主题，可点「导出主题包」继续编辑。
+## 一、制作自己的社区主题
 
-| 字段 | 可填写的内容 |
-| --- | --- |
-| `schemaVersion`、`id`、`version` | 完整主题的格式版本填数字 `2`。作品 ID 用小写字母、数字和连字符，例如 `river-ink`。版本用 `1.0.0` 这样的三个数字。 |
-| `name`、`author` | 显示在社区卡片上的作品名称和作者署名，各最多 60 个字符。 |
-| `palette` | `paper` 是背景色，`ink` 是文字色，`accent` 是强调色，均用 `#RRGGBB`。 |
-| `shape`、`font` | 标签外形可选 `square`、`soft`、`pill`。字体可选 `system`、`serif`、`mono`。 |
-| `timeline` | `points` 按时间顺序列出 2–64 个坐标。横纵坐标都在 0 到 1 之间，左上角为原点。可选 `stroke`（颜色）、`width`（1–12）、`marker`（`circle` / `diamond` / `square`）、`labelSide`（`above` / `below` / `alternate`）。可见时间均匀映射到路线的实际长度。 |
-| `layout`（可选） | `scenePosition` 填 `before` 或 `after`，把场景放在时间轴前或后。`sceneWidth` 填 `compact` 或 `wide`。 |
-| `scenes`（可选） | 最多 12 个按分钟递增的 `{ "minute": 0, "image": "assets/night.png" }`。第一项从 00:00 开始。图片支持 PNG、JPEG、WebP，每张最多 256 KiB、最长边 2048 像素。省略时沿用书房。 |
-| `sounds`（可选） | `dial` 对应拨动刻度，`select` 对应选中反馈。文件放在 `assets/`，使用 PCM WAV，单段最多 1.5 秒、128 KiB。音效沿用用户的声音偏好。 |
+每个社区主题是 `community/stages/<你的主题ID>/` 下的一个文件夹，最少包含三份文件：`manifest.json`、`stage.html` 和 `LICENSE`（总体积不超过 **5 MiB**）。
 
-作品包最大 1200 KiB，可用普通 ZIP 的存储或 Deflate 压缩。只放清单及其引用的本地素材。解包后的完整主题最大 1536 KiB。旧版配色主题继续使用 `schemaVersion: 1` 的 JSON，最大 512 KiB。
-
-## 收录到社区
-
-1. **准备一个公开的 GitHub 仓库**，默认分支的**根目录**放：
-   - `theme.pageago-theme`：上面打包出来的主题包，文件名固定；
-   - `LICENSE`：许可证，说明他人可以如何使用你的素材（也接受 `LICENSE.md`、`LICENSE.txt`、`COPYING`）；
-   - 一份 README，写明第三方素材的来源。
-2. **Fork 本仓库**，在 `community/themes.json` 的数组末尾加一条记录：
-
-   ```json
-   {"id": "my-theme", "name": "我的主题", "author": "你的署名", "repo": "你的用户名/你的仓库"}
+1. **从起步模板开始**：将 [`community/examples/stage-starter/`](examples/stage-starter/) 复制为 `community/stages/<你的主题ID>/`。
+   - 如果需要 Three.js，直接在 `stage.html` 中写 `<script src="../vendor/three.min.js"></script>` 即可引用官方同源部署的 Three.js（无需重复提交几百 KB 的库文件），也可在目录内放入自己的 `.js`、`.glb` 模型、图片或着色器。
+   - 如果只想做纯插画主题，把 `stage.html` 里的 3D 脚本换成你自己的 `<img>` 或 `<svg>` 即可。
+2. **本地实时联调**：
+   ```sh
+   node community/dev-stage.mjs
+   python build.py --output-dir output/stage-dev --theme-registry http://127.0.0.1:8787/themes.json
    ```
+   用浏览器打开 `output/stage-dev/output/pageago.html`（或加载解压扩展 `output/stage-dev/extension/`），打开「主题库 → 社区」即可一边拖动时间轴刻度一边调试你的舞台交互。
 
-   `id`、`name`、`author` 必须与主题包里 `manifest.json` 的同名字段**完全一致**。`id` 用小写字母、数字和连字符，最多 48 个字符，不能与清单中已有的重复；一个仓库只放一个主题。
-3. **在本地检查**，通过后再提交：
+### `manifest.json` 字段说明
 
+| 字段 | 说明 |
+| --- | --- |
+| `schemaVersion`、`id`、`version` | `schemaVersion` 填 `2`。`id` 使用小写字母、数字和连字符（最多 48 个字符，与目录名一致）。`version` 形如 `1.0.0`。 |
+| `name`、`author` | 展示在社区列表中的作品名称与作者署名，各 1–60 个字符。 |
+| `palette` | `{ "paper": "#RRGGBB", "ink": "#RRGGBB", "accent": "#RRGGBB" }`，分别控制全局底色（自动推导深浅色模式与热力图色阶）、文字色与强调色。 |
+| `shape`、`font` | 标签圆角可选 `square` / `soft` / `pill`；字体可选 `system` / `serif` / `mono`。 |
+| `timeline` | `points` 为 2–64 个 `[0..1, 0..1]` 归一化坐标点（可画折线、山脉、环形回路）；可选 `stroke`、`width`（1–12）、`marker`（`circle` / `square` / `diamond`）、`labelSide`（`above` / `below` / `alternate`）。 |
+| `layout`（可选） | `scenePosition` 填 `before`（舞台置顶）或 `after`（舞台置底）；`sceneWidth` 填 `compact`、`wide` 或 `full`。 |
+| `stage` | `{ "path": "<你的主题ID>/stage.html", "placement": "room" \| "backdrop", "aspectRatio": 2.4 }`。`room` 为独立交互画框（直接响应鼠标点击与拖拽）；`backdrop` 为铺满全屏的沉浸式背景舞台（保持主页面原生滚动，通过 `postMessage` 接收鼠标坐标）。 |
+
+### `stage.html` 安全要求与 `postMessage` 通信协议
+
+- **必须包含断网 CSP 标签**：
+  ```html
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  ```
+  不得引用任何 `http://` 或 `https://` 外部资源。
+- **主页面 → 舞台（`window.addEventListener('message', ...)`）**：
+  - 初始化：`{ type: "pageago:init", version: 1, state }`
+  - 状态更新：`{ type: "pageago:state", minute, dayProgress, period, scrubbing, activityLevel, dark, reducedMotion, palette, placement }`
+    - `minute`：`0–1440`（当前刻度对应的本地分钟，如 `720` 为正午 12:00）
+    - `period`：`"night" | "dawn" | "morning" | "noon" | "afternoon" | "sunset"`
+    - `scrubbing`：用户是否正在拖动时间刻度
+    - `activityLevel`：`0–4`（当天前台总时长粗粒度等级，不含任何网址与标题）
+  - 全屏背景指针（当 `placement: "backdrop"` 时）：`{ type: "pageago:pointer", x, y, down, clicked }`（归一化 `0..1` 坐标）
+- **舞台 → 主页面（`window.parent.postMessage(..., '*')`）**：
+  - 首帧就绪：`{ type: "pageago:stage-ready" }`
+  - 播放反馈音：`{ type: "pageago:stage-sound", cue: "select" | "dial" }`（自动遵循用户的静音设置）
+
+---
+
+## 二、投稿与收录步骤
+
+1. 将作品放在 `community/stages/<id>/`（含 `manifest.json`、`stage.html`、`LICENSE` 及所需本地资源）。
+2. 在 [`community/themes.json`](themes.json) 数组末尾添加一条记录：
+   ```json
+   {"id": "my-stage", "name": "我的主题", "author": "你的署名"}
+   ```
+3. 在本地运行校验脚本，确保全部通过：
    ```sh
    node community/check-registry.mjs
    ```
+4. 使用[主题投稿模板](https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1)提交 Pull Request。CI 会自动执行格式、体积、CSP 断网头与许可证检查；维护者人工审核画面与素材授权后合并，GitHub Pages 即自动部署上线。
 
-   它会读取你仓库里的主题包，用与扩展安装时相同的校验器检查，并确认许可证文件存在。
-4. **开 Pull Request**，使用[主题投稿模板](https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1)。CI 会自动重复上面的检查。
+*(注：如果只想在本机离线自用而不公开投稿，仍可使用传统的 `.pageago-theme` ZIP 包（参考 [`examples/starter/`](examples/starter/)），在扩展的「主题库 → 导入」中直接加载。)*
 
-## 审核做什么
+---
 
-自动检查只确认格式、体积和许可证文件是否存在，**画面是否合适、署名是否冒用、素材是否有权使用，由维护者人工判断**。审核时可以把作者仓库里的 `theme.pageago-theme` 下载下来，在「主题库 → 导入」里预览。建议使用独立的浏览器配置，不要在存有真实浏览记录的配置里打开陌生人的作品。
+## 三、给 Fork 开发者：配置自己的主题源与舞台域
 
-审核通过即合并 Pull Request。
-
-## 更新与下架
-
-- **更新**：作者在自己的仓库里更新 `theme.pageago-theme` 即可，**不需要再提交 Pull Request**。用户之后预览或安装这个主题时拿到的是仓库默认分支上的最新版本；已经安装到本机的副本不会自动更新，需要重新安装。这与 Obsidian 的社区主题一致。
-- **更新的代价**：清单只指向仓库，不固定内容，所以审核通过后作者可以修改主题。扩展每次载入都会重新校验格式和体积，但画面内容是否合适，只能靠事后发现。发现问题时，提交 Pull Request 删掉那条记录即可下架。
-- **改名或换仓库**：提交 Pull Request 修改对应记录。`id` 一经收录就不要更改，用户本机已安装的副本以它为键。
-
-## 隐私
-
-只有当用户打开「主题库 → 社区」或预览、安装社区主题时，扩展才会向 `raw.githubusercontent.com` 发出请求，用来读取 `themes.json` 和作者仓库里的主题包。请求不携带 Cookie，不发送任何浏览记录。记录与显示时间轴本身不联网。
-
-## 给 fork 的开发者：自己的主题清单
-
-构建时用 `--theme-registry` 指向你自己的清单，扩展就会读取你的清单、而不是本项目的：
+默认构建连接本项目的 `themes.json` 与 `xxxia-art.github.io` 舞台。如果你 Fork 了本项目并开启了自己的 GitHub Pages，只需传入 `--theme-registry`（构建脚本会自动推导对应的 `<你的用户名>.github.io/<仓库>/stages/`，也可通过 `--theme-stage-base` 显式指定）：
 
 ```sh
 python build.py --in-place --theme-registry https://raw.githubusercontent.com/你的用户名/你的仓库/main/community/themes.json
 ```
 
-该地址必须位于 `raw.githubusercontent.com`，并以 `.json` 结尾；构建只放行这一个主机，扩展的内容安全策略里的 `connect-src` 也只含它。本机调试可以用 `http://127.0.0.1:端口/路径.json`，由你自己的静态服务器按 `/<用户名>/<仓库>/HEAD/theme.pageago-theme` 的路径提供文件。默认构建连接本项目的清单；若想构建完全离线、不连接社区主题库的版本，可传入 `--no-theme-registry`。
+若想构建完全离线、不连接任何社区主题的版本，可传入 `--no-theme-registry`。

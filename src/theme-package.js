@@ -169,10 +169,27 @@
     return {points: knots, stroke: checkColor(stroke), width, marker, labelSide};
   }
 
+  function checkStage(stage) {
+    requireFields(stage, ['path'], ['placement', 'aspectRatio']);
+    if (typeof stage.path !== 'string' || stage.path.length > 64 ||
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*\/stage\.html$/.test(stage.path)) {
+      throw new Error('舞台入口须为 "<主题ID>/stage.html" 格式的相对路径。');
+    }
+    const placement = stage.placement ?? 'room';
+    if (!['room', 'backdrop'].includes(placement)) {
+      throw new Error('舞台位置只能是 room 或 backdrop。');
+    }
+    const aspectRatio = stage.aspectRatio ?? 2.4;
+    if (!Number.isFinite(aspectRatio) || aspectRatio < 0.5 || aspectRatio > 5) {
+      throw new Error('舞台宽高比须为 0.5 到 5 之间的数值。');
+    }
+    return {path: stage.path, placement, aspectRatio};
+  }
+
   function validate(value) {
     const schemaVersion = value?.schemaVersion;
     if (schemaVersion === 1) requireFields(value, FIELDS, ['scene']);
-    else if (schemaVersion === 2) requireFields(value, [...FIELDS, 'timeline'], ['scenes', 'sounds', 'layout']);
+    else if (schemaVersion === 2) requireFields(value, [...FIELDS, 'timeline'], ['scenes', 'sounds', 'layout', 'stage']);
     else throw new Error('支持版本 1 和版本 2 的主题格式。');
     if (typeof value.id !== 'string' || value.id.length > 48 ||
         !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.id)) throw new Error('主题 ID 请使用小写字母、数字和连字符，最多 48 个字符。');
@@ -195,10 +212,13 @@
       if (Object.hasOwn(value, 'layout')) {
         requireFields(value.layout, ['scenePosition', 'sceneWidth']);
         const {scenePosition, sceneWidth} = value.layout;
-        if (!['before', 'after'].includes(scenePosition) || !['compact', 'wide'].includes(sceneWidth)) {
-          throw new Error('场景只能位于时间轴前方或后方，并使用紧凑或宽幅布局。');
+        if (!['before', 'after'].includes(scenePosition) || !['compact', 'wide', 'full'].includes(sceneWidth)) {
+          throw new Error('场景只能位于时间轴前方或后方，并使用紧凑、宽幅或全宽布局。');
         }
         theme.layout = {scenePosition, sceneWidth};
+      }
+      if (Object.hasOwn(value, 'stage')) {
+        theme.stage = checkStage(value.stage);
       }
       if (Object.hasOwn(value, 'scenes')) {
         if (!Array.isArray(value.scenes) || !value.scenes.length || value.scenes.length > 12) {

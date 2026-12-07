@@ -33,14 +33,14 @@ PageAgo records foreground browser activity and turns your day into a zoomable t
   <img src="docs/media/pageago-study-noon.jpg" width="49%" alt="12:00 noon: sunlight reaches the floor beneath the piano">&nbsp;<img src="docs/media/pageago-study-night.jpg" width="49%" alt="23:00 night: city lights show through the curtains and the desk lamp is on">
 </p>
 
-Sunlight, sheer curtains and the desk lamp in the default study shift continuously as you scrub ([how the study is drawn](assets/daylight/SHANGHAI.md)). Built-in themes also include Cyberpunk, Jianghu and Pokédex, and `.pageago-theme` packages let you customize palettes, fonts, custom timeline paths, time-of-day artwork and dial sounds.
+Sunlight, sheer curtains and the desk lamp in the default study shift continuously as you scrub ([how the study is drawn](assets/daylight/SHANGHAI.md)). Alongside built-in Cyberpunk, Jianghu and Pokédex themes, community themes run on demand inside an isolated `<iframe sandbox="allow-scripts">` stage:
 
-- **Preview & create**: Download the [starter theme](community/examples/starter/starter.pageago-theme) and preview it live in *Theme library → Import*.
-- **Publish to Community**: Following the Obsidian model, host the package in your own GitHub repository and open a [pull request](https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1) adding one entry to [`community/themes.json`](community/themes.json). Details: [community/README.md](community/README.md).
+- **From static illustrations to Three.js 3D worlds**: Restyle the palette, font and custom timeline path in `manifest.json`, and build anything from layered artwork to WebGL shaders, Three.js scenes or interactive characters in `stage.html` (receiving only anonymized time-of-day and coarse activity signals, physically isolated from browsing records).
+- **Create & submit**: Start from the [3D stage starter](community/examples/stage-starter/), place your theme in `community/stages/<id>/`, and open a [pull request](https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1). Merged stages deploy automatically via GitHub Pages with zero extension bloat (personal offline `.pageago-theme` files can also be loaded in *Theme library → Import*). Details: [community/README.md](community/README.md).
 
-## Development
+## Source Development
 
-Source files live in [`src/`](src/) with zero runtime npm dependencies. Rebuild `extension/` after editing `src/`:
+To change extension logic, fix bugs or build your own fork, edit [`src/`](src/) (zero runtime npm dependencies) and rebuild `extension/`:
 
 ```sh
 python build.py --in-place --demo-date 2026-12-02

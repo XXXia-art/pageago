@@ -127,6 +127,9 @@
     const entries = readEntries(bytes);
     const manifest = JSON.parse(decoder.decode(await unpack(entries.get('manifest.json'))));
     if (manifest?.schemaVersion !== 2) fail('作品包需要版本 2 的 manifest.json。');
+    if (manifest && typeof manifest === 'object' && Object.hasOwn(manifest, 'stage')) {
+      fail('交互舞台主题由官方舞台托管，不支持从 .pageago-theme 压缩包载入。');
+    }
     const resolved = new Map();
     async function asset(path, type) {
       if (typeof path !== 'string' || !entries.has(path) || !path.startsWith('assets/') ||

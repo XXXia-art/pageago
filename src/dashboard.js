@@ -269,6 +269,7 @@
     daySearch.refresh();
     circularStats?.update({data,date,activityCutoff,followDate:followStatsDate});
     activityHeatmap?.update({data,date,activityCutoff});
+    window.PageAgoThemeStage?.setActivityMs(sumUnion(filtered));
   }
   function renderAxis(){
     document.title='PageAgo · '+date;

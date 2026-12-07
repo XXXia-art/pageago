@@ -71,16 +71,28 @@ class ExtensionPackageTests(unittest.TestCase):
                 build.parse_theme_registry(invalid)
         with package_workspace() as root:
             registry = build.DEFAULT_THEME_REGISTRY
+            stage_base = build.DEFAULT_THEME_STAGE_BASE
             origin = "https://raw.githubusercontent.com"
+            stage_origin = "https://xxxia-art.github.io"
             build.main(root)
             with zipfile.ZipFile(root / "output/pageago-extension.zip") as archive:
                 manifest = json.loads(archive.read("manifest.json"))
                 self.assertNotIn("host_permissions", manifest)
-                self.assertIn(f"connect-src {origin};", manifest["content_security_policy"]["extension_pages"])
+                self.assertIn(f"connect-src {origin}; frame-src {stage_origin};",
+                              manifest["content_security_policy"]["extension_pages"])
                 html = archive.read("dashboard.html").decode()
                 self.assertIn(f'name="pageago-theme-registry" content="{registry}"', html)
-                self.assertIn(f"connect-src {origin};", html)
-                self.assertLess(html.index('src="theme-package.js"'), html.index('src="theme-library.js"'))
+                self.assertIn(f'name="pageago-theme-stage-base" content="{stage_base}"', html)
+                self.assertIn(f"connect-src {origin}; frame-src {stage_origin};", html)
+                self.assertLess(html.index('src="theme-package.js"'), html.index('src="theme-stage.js"'))
+                self.assertLess(html.index('src="theme-stage.js"'), html.index('src="theme-library.js"'))
+        for valid_stage in ("https://xxxia-art.github.io/pageago/stages/", "http://127.0.0.1:8787/stages/"):
+            self.assertEqual(build.parse_theme_stage_base(valid_stage), valid_stage)
+        for bad_stage in ("https://evil.example/stages/", "https://xxxia-art.github.io/stages",
+                          "https://xxxia-art.github.io:444/stages/", "https://xxxia-art.github.io/a/../stages/",
+                          "https://xxxia-art.github.io/stages/?x=1", "http://example.org/stages/"):
+            with self.subTest(bad_stage=bad_stage), self.assertRaises(argparse.ArgumentTypeError):
+                build.parse_theme_stage_base(bad_stage)
 
     def test_offline_build_allows_no_network_connections(self):
         self.assertIsNone(build.parse_args(["--in-place", "--no-theme-registry"]).theme_registry)
@@ -88,8 +100,12 @@ class ExtensionPackageTests(unittest.TestCase):
             build.main(root, theme_registry=None)
             with zipfile.ZipFile(root / "output/pageago-extension.zip") as archive:
                 manifest = json.loads(archive.read("manifest.json"))
-                self.assertIn("connect-src 'none';", manifest["content_security_policy"]["extension_pages"])
-                self.assertIn('name="pageago-theme-registry" content=""', archive.read("dashboard.html").decode())
+                policy = manifest["content_security_policy"]["extension_pages"]
+                self.assertIn("connect-src 'none';", policy)
+                self.assertNotIn("frame-src", policy)
+                html = archive.read("dashboard.html").decode()
+                self.assertIn('name="pageago-theme-registry" content=""', html)
+                self.assertIn('name="pageago-theme-stage-base" content=""', html)
 
     def test_cli_requires_explicit_destination_before_writing(self):
         with package_workspace() as root:
@@ -284,7 +300,8 @@ class ExtensionPackageTests(unittest.TestCase):
                     self.assertEqual(archive.read(name), (SOURCE / "src" / name).read_bytes(), name)
                 source_manifest = json.loads((SOURCE / "src" / "manifest.json").read_text(encoding="utf-8"))
                 expected_policy = source_manifest["content_security_policy"]["extension_pages"].replace(
-                    "connect-src 'none'", "connect-src https://raw.githubusercontent.com"
+                    "connect-src 'none'",
+                    "connect-src https://raw.githubusercontent.com; frame-src https://xxxia-art.github.io",
                 )
                 source_manifest["content_security_policy"]["extension_pages"] = expected_policy
                 self.assertEqual(manifest, source_manifest)

@@ -1,0 +1,54 @@
+#community-theme-stage {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  background: transparent;
+}
+
+#community-theme-stage[data-ready] {
+  opacity: 1;
+}
+
+/* Interactive room stage replaces the passive canvas and accepts direct mouse/touch input. */
+#daylight-room:has(#community-theme-stage[data-ready]) {
+  pointer-events: auto;
+  background: var(--appearance-track);
+}
+
+#daylight-room:has(#community-theme-stage[data-ready]) :is(#daylight-canvas, #community-theme-daily-scene, #community-theme-scene) {
+  display: none;
+}
+
+/* Full-viewport backdrop stage sits behind the dashboard while keeping timeline controls & scroll native. */
+#community-theme-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html[data-stage-placement="backdrop"],
+html[data-stage-placement="backdrop"] body {
+  background: var(--paper);
+}
+
+html[data-stage-placement="backdrop"] #canvas {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+html[data-stage-placement="backdrop"] #daylight-room {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #community-theme-stage {
+    transition: none;
+  }
+}

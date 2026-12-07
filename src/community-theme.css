@@ -39,6 +39,11 @@ html[data-package-layout="wide"] #daylight-room {
   width: min(860px, calc(100% - 2 * var(--gutter)), calc(clamp(240px, 32vh, 380px) * var(--wide-scene-ratio)));
   aspect-ratio: var(--wide-scene-ratio);
 }
+html[data-package-layout="full"] #daylight-room {
+  --wide-scene-ratio: var(--theme-scene-ratio, var(--room-ratio));
+  width: min(1120px, calc(100% - 2 * var(--gutter)));
+  aspect-ratio: var(--wide-scene-ratio);
+}
 
 html[data-appearance-theme="community"] {
   & :is(.event-tag, .event-tag.icon-only, .axis-track, .more-pages) {

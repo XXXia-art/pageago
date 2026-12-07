@@ -33,14 +33,14 @@ PageAgo 记录浏览器前台网页活动，把一天还原成一条可缩放的
   <img src="docs/media/pageago-study-noon.jpg" width="49%" alt="12:00 正午：阳光照在钢琴前的地板上">&nbsp;<img src="docs/media/pageago-study-night.jpg" width="49%" alt="23:00 深夜：拉上纱帘，窗外夜景与书桌台灯亮起">
 </p>
 
-默认书房的日照、纱帘与灯光会随时间轴刻度实时变化（[场景绘制与素材来源](assets/daylight/SHANGHAI.md)）。此外内置赛博朋克、江湖武侠、宝可梦等多款主题，也支持导入 `.pageago-theme` 作品包自定义配色、字体、折线时间轴、分时场景图与拨轮音效。
+默认书房的日照、纱帘与灯光会随时间轴刻度实时变化（[场景绘制与素材来源](assets/daylight/SHANGHAI.md)）。除内置的赛博朋克、江湖武侠、宝可梦主题外，你可以在隔离的 `<iframe sandbox="allow-scripts">` 沙盒舞台中自由创作并按需安装社区主题：
 
-- **预览与制作**：下载[起步主题](community/examples/starter/starter.pageago-theme)，在扩展的「主题库 → 导入」中实时预览并修改。
-- **投稿到社区**：沿用 Obsidian 社区主题模式——将作品包放在你自己的 GitHub 仓库，提交 [Pull Request](https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1) 向 [`community/themes.json`](community/themes.json) 添加一条记录即可。详见 [主题格式与收录指南](community/README.md)。
+- **从插画到 Three.js 3D 交互，不限形式**：一个主题可同时定义主界面配色、字体、折线/环形时间轴，并在 `stage.html` 沙盒舞台中使用静态插画、Canvas、WebGL 着色器或 Three.js 编写任意交互（仅接收脱敏时间与活跃度等级数字，物理隔离浏览记录）。
+- **制作与投稿**：从 [3D 起步舞台示例](community/examples/stage-starter/) 开始，放入 `community/stages/<你的主题ID>/` 并提交 [Pull Request](https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1)；审核合并后由官方 GitHub Pages 自动部署，所有用户按需启用，无需重新发版（本机离线自用也可在「主题库 → 导入」加载 `.pageago-theme`）。详见 [社区主题开发指南](community/README.md)。
 
-## 开发与定制
+## 源码开发
 
-源码位于 [`src/`](src/)，运行时零 npm 依赖。修改源码后重新构建以同步 `extension/`：
+如需修改功能逻辑、修复问题或 Fork 独立版本，直接编辑 [`src/`](src/)（运行时零 npm 依赖），随后重新构建以同步 `extension/`：
 
 ```sh
 python build.py --in-place --demo-date 2026-12-02

@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - community/themes.json
+      - community/stages/**
       - community/check-registry.mjs
       - src/theme-package.js
       - src/theme-archive.js

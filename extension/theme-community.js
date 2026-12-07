@@ -1,11 +1,9 @@
-/* Community themes are listed in a registry file kept in the project repository. Each entry points at a theme
-   package in the author's own repository. Requests go only to the one origin chosen when the extension is built. */
+/* Community themes are listed in community/themes.json and deployed to the project's official GitHub Pages
+   sandboxed stage origin. Requests go only to the single registry origin configured when the extension is built. */
 (() => {
   'use strict';
   const configuredUrl = document.querySelector('meta[name="pageago-theme-registry"]')?.content || '';
   const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-  const owner = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
-  const repoName = /^[A-Za-z0-9._-]{1,100}$/;
   const REGISTRY_LIMIT = 256 * 1024;
   const MAX_ENTRIES = 1000;
   const invalid = () => new Error('主题服务返回了无效的数据。');
@@ -25,11 +23,6 @@
   let entries = new Map();
 
   const safeLabel = value => typeof value === 'string' && value.length > 0 && value.length <= 120;
-  const safeRepo = value => {
-    if (typeof value !== 'string') return false;
-    const [user, name, ...rest] = value.split('/');
-    return !rest.length && owner.test(user || '') && repoName.test(name || '') && name !== '.' && name !== '..';
-  };
 
   async function readBytes(response, limit) {
     if (!response.body || Number(response.headers.get('Content-Length')) > limit) throw invalid();
@@ -85,9 +78,11 @@
     const next = new Map();
     // One broken entry must not hide everyone else's theme; review checks the file before it is merged.
     for (const item of list.slice(0, MAX_ENTRIES)) {
-      if (!item || typeof item.id !== 'string' || item.id.length > 48 || !slug.test(item.id) ||
-          !safeLabel(item.name) || !safeLabel(item.author) || !safeRepo(item.repo) || next.has(item.id)) continue;
-      next.set(item.id, {id: item.id, name: item.name, author: item.author, repo: item.repo});
+      if (!item || typeof item !== 'object' || Array.isArray(item) ||
+          typeof item.id !== 'string' || item.id.length > 48 || !slug.test(item.id) ||
+          !safeLabel(item.name) || !safeLabel(item.author) || next.has(item.id)) continue;
+      if (Object.keys(item).some(key => key !== 'id' && key !== 'name' && key !== 'author')) continue;
+      next.set(item.id, {id: item.id, name: item.name, author: item.author});
     }
     return next;
   }
@@ -107,17 +102,19 @@
       if (typeof id !== 'string' || !slug.test(id)) throw invalid();
       const entry = (entries.get(id) || (await load(signal)).get(id));
       if (!entry) throw new Error('找不到这个主题，可能已下架，请刷新社区列表。');
-      // The package sits at a fixed place in the author's repository, as in Obsidian's community themes.
-      const url = registry.origin + '/' + entry.repo + '/HEAD/theme.pageago-theme';
-      const bytes = await fetchBytes(url, window.PageAgoThemeArchive.MAX_BYTES, signal);
+      const manifestUrl = new URL('stages/' + entry.id + '/manifest.json', registry.href);
+      if (manifestUrl.origin !== registry.origin) throw invalid();
+      const bytes = await fetchBytes(manifestUrl.href, window.PageAgoThemePackage.MAX_BYTES, signal);
       let theme;
       try {
-        theme = window.PageAgoThemePackage.validate(await window.PageAgoThemeArchive.parse(
-          bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)));
+        theme = window.PageAgoThemePackage.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
       } catch (error) {
-        throw new Error('这个主题的作品包未通过校验：' + (error.message || '格式错误。'));
+        throw new Error('这个主题的配置未通过校验：' + (error.message || '格式错误。'));
       }
       if (theme.id !== entry.id) throw new Error('主题包的 ID 与社区清单不一致。');
+      if (!theme.stage || theme.stage.path !== entry.id + '/stage.html') {
+        throw new Error('舞台主题的入口路径与社区清单不一致。');
+      }
       return theme;
     }
   });

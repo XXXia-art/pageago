@@ -2,18 +2,17 @@
 
 [English summary](#english-summary)
 
-PageAgo 欢迎两类参与：**制作主题**（不用写代码，做好的作品可以通过 Pull Request 收录进社区主题库），以及**改造代码**（修 bug，或 fork 出属于自己的一套 PageAgo）。
+PageAgo 欢迎两类参与：**投稿社区主题**（在隔离沙盒舞台中创作插画、Canvas 动画或 Three.js 3D 交互场景，通过 Pull Request 收录并自动部署），以及**改造扩展源码**（修 bug，或 fork 出属于自己的一套 PageAgo）。
 
-## 一、制作并投稿主题
+## 一、制作并投稿社区主题
 
-主题是一个 `.pageago-theme` 文件，本质是标准 ZIP：一份 `manifest.json`，加上 `assets/` 里的图片和音效。它可以改变配色、字体、时间轴走向、分时场景图和拨动音效。
+社区主题位于 `community/stages/<你的主题ID>/`，运行在 `<iframe sandbox="allow-scripts">` 隔离舞台中，既可以放分时插画，也可以使用 Canvas、WebGL 或 Three.js 编写任意视觉与交互逻辑（主页面仅单向发送脱敏时刻与活跃度等级数字）。
 
-1. 下载示例 [起步主题](community/examples/starter/starter.pageago-theme)，或在扩展里打开「主题库 → 导入 → 下载完整主题示例」。
-2. 解压，修改 `manifest.json` 或替换 `assets/` 中的图片。字段说明见 [主题格式](community/README.md#制作自己的主题)。
-3. 重新压缩（打开 ZIP 能直接看到 `manifest.json`），在「主题库 → 导入」中选择文件，即可在自己的时间轴上实时预览。
-4. 满意后，把它放进**你自己的公开仓库**：根目录放 `theme.pageago-theme` 和 `LICENSE`。然后 fork 本项目，在 [`community/themes.json`](community/themes.json) 末尾加一条记录，运行 `node community/check-registry.mjs` 自检，再用[主题投稿模板](https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1)开一个 Pull Request。
+1. 复制示例 [`community/examples/stage-starter/`](community/examples/stage-starter/) 到 `community/stages/<你的主题ID>/`，修改 `manifest.json`（配色、字体、时间轴路径）与 `stage.html`（画面与交互），并附上 `LICENSE`。
+2. 运行 `node community/dev-stage.mjs` 与 `python build.py --output-dir output/stage-dev --theme-registry http://127.0.0.1:8787/themes.json`，在本地时间轴上实时拖动预览。通信协议与字段说明见 [community/README.md](community/README.md)。
+3. 在 [`community/themes.json`](community/themes.json) 末尾添加 `{"id", "name", "author"}` 记录，运行 `node community/check-registry.mjs` 自检通过后，用[主题投稿模板](https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1)提交 Pull Request。合并后 GitHub Pages 自动上线，所有用户可按需启用，无需重新打包发布扩展。
 
-   做法与 Obsidian 的社区主题一致：本项目只维护清单，不托管你的作品。你之后更新自己仓库里的主题包，用户装到的就是新版，不用再提交 PR；详见 [community/README.md](community/README.md#更新与下架)。
+*(若仅在本机离线自用，也可在扩展「主题库 → 导入」中加载 `.pageago-theme` 本地包，示例见 [`community/examples/starter/`](community/examples/starter/)。)*
 
 主题包和 PR 都是公开的。预览请使用内置合成示例，不要附真实浏览记录。图片、字体等素材需要你本人拥有或有权再分发；第三方素材请在你仓库的 README 里写明来源。
 
@@ -73,7 +72,7 @@ npm run --prefix tests test:browser                     # 真实 Edge 交互（�
 
 ## English summary
 
-**Make a theme.** A `.pageago-theme` file is a ZIP with `manifest.json` and an `assets/` folder. Start from the [starter theme](community/examples/starter/starter.pageago-theme), edit it, and preview it in *Theme library → Import*. To list it in the community library, put `theme.pageago-theme` and a `LICENSE` at the root of your own public repository, then open a [pull request](https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1) that adds one entry to `community/themes.json`; run `node community/check-registry.mjs` first. This is how Obsidian's community themes work: this project keeps only the list, and later updates to your repository reach users without a new PR. Format reference: [community/README.md](community/README.md).
+**Make a theme.** Community themes live in `community/stages/<id>/` and run on demand inside an isolated `<iframe sandbox="allow-scripts">` stage — supporting everything from static artwork to Canvas, WebGL shaders and Three.js 3D scenes (receiving only anonymized time-of-day and coarse activity signals). Copy [`community/examples/stage-starter/`](community/examples/stage-starter/) to `community/stages/<id>/`, include a `LICENSE`, add `{"id", "name", "author"}` to `community/themes.json`, run `node community/check-registry.mjs`, and open a [pull request](https://github.com/XXXia-art/pageago/compare?template=theme-submission.md&quick_pull=1). Merged themes deploy automatically via GitHub Pages without rebuilding the extension. Full SDK & local preview guide: [community/README.md](community/README.md).
 
 **Change the code.** Edit files in `src/`, then run `python build.py --in-place --demo-date 2026-12-02` and commit the regenerated `extension/` with your change; CI verifies they match. Load `extension/` as an unpacked extension, or open `output/pageago.html` for the synthetic demo. Tests are listed above; `test:browser` needs Microsoft Edge on Windows.
 

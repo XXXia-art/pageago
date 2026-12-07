@@ -77,7 +77,7 @@
     apply.textContent = previewPackage && !known ? '安装并使用' : updated ? '更新并使用' : '使用主题';
     apply.disabled = Boolean(download) || (preview === saved && !updated);
     byId('theme-remove').hidden = view !== 'mine' || !known;
-    byId('theme-export').hidden = view !== 'mine' || !known || previewPackage?.schemaVersion !== 2;
+    byId('theme-export').hidden = view !== 'mine' || !known || previewPackage?.schemaVersion !== 2 || Boolean(previewPackage?.stage);
   }
 
   // One atomic preference keeps an installed package and its active selection together.

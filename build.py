@@ -17,6 +17,7 @@ EXTENSION_STATIC = ("manifest.json", "worker.js", "recorder-core.mjs", "RECORDER
 VENDOR_NOTICES = ("tldts.LICENSE", "tldts.NOTICE.json", "three.LICENSE", "three.NOTICE.json")
 ICON_SIZES = (16, 32, 48, 128)
 DEFAULT_THEME_REGISTRY = "https://raw.githubusercontent.com/XXXia-art/pageago/main/community/themes.json"
+DEFAULT_THEME_STAGE_BASE = "https://xxxia-art.github.io/pageago/stages/"
 
 
 def packed(value):
@@ -121,9 +122,53 @@ def registry_origin(url):
     return f"{parsed.scheme}://{parsed.hostname}" + (f":{parsed.port}" if parsed.port else "")
 
 
-def main(destination_root=ROOT, demo_date=None, theme_registry=DEFAULT_THEME_REGISTRY):
+def parse_theme_stage_base(value):
+    """Accept the base folder URL of hosted sandboxed stages: GitHub Pages (<owner>.github.io) or loopback."""
+    if not re.fullmatch(r"https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?/[A-Za-z0-9._~/-]*/", value):
+        raise argparse.ArgumentTypeError("theme stage base must be a plain folder URL ending in /")
+    parsed = urlsplit(value)
+    try:
+        port = parsed.port
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("invalid theme stage base port") from error
+    hostname = parsed.hostname or ""
+    if parsed.scheme == "https":
+        if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\.github\.io", hostname) or port is not None:
+            raise argparse.ArgumentTypeError("HTTPS stage bases must be on <owner>.github.io")
+    elif hostname not in {"127.0.0.1", "localhost"} or port == 0:
+        raise argparse.ArgumentTypeError("HTTP stage bases are only available on loopback, for local development")
+    segments = parsed.path.split("/")[1:-1]
+    if any(part in {"", ".", ".."} for part in segments):
+        raise argparse.ArgumentTypeError("invalid theme stage base path")
+    return value
+
+
+def default_stage_base_for(registry_url):
+    if not registry_url:
+        return ""
+    if registry_url == DEFAULT_THEME_REGISTRY:
+        return DEFAULT_THEME_STAGE_BASE
+    parsed = urlsplit(registry_url)
+    if parsed.scheme == "http":
+        parent = registry_url.rsplit("/", 1)[0]
+        return parent + "/stages/"
+    parts = [p for p in parsed.path.split("/") if p]
+    if parsed.hostname == "raw.githubusercontent.com" and len(parts) >= 3:
+        owner, repo = parts[0].lower(), parts[1]
+        return f"https://{owner}.github.io/{repo}/stages/"
+    return ""
+
+
+def main(destination_root=ROOT, demo_date=None, theme_registry=DEFAULT_THEME_REGISTRY, theme_stage_base=None):
     registry = parse_theme_registry(theme_registry) if theme_registry else ""
     origin = registry_origin(registry) if registry else ""
+    if not registry:
+        stage_base = ""
+    elif theme_stage_base is not None:
+        stage_base = parse_theme_stage_base(theme_stage_base) if theme_stage_base else ""
+    else:
+        stage_base = default_stage_base_for(registry)
+    stage_origin = registry_origin(stage_base) if stage_base else ""
     icons=json.loads((HERE / "assets/site_icons.json").read_text(encoding="utf-8"))["icons"]
     icons={h:{"name":item["name"],"data_url":item["data_url"]} for h,item in icons.items() if item.get("data_url")}
     icons.update(json.loads((HERE / "assets/extra-icons.json").read_text(encoding="utf-8")))
@@ -132,7 +177,7 @@ def main(destination_root=ROOT, demo_date=None, theme_registry=DEFAULT_THEME_REG
     stylesheets = (
         "dashboard.css", "date-control.css", "page-highlight.css", "day-search.css",
         "circular-stats.css", "activity-heatmap.css", "appearance-themes.css", "world-themes.css", "community-theme.css",
-        "theme-media.css", "theme-library.css", "theme-timeline.css",
+        "theme-media.css", "theme-stage.css", "theme-library.css", "theme-timeline.css",
     )
     css = "\n".join((SRC / name).read_text(encoding="utf-8") for name in stylesheets)
     font_path = "assets/fonts/field-ledger.woff2"
@@ -154,6 +199,7 @@ def main(destination_root=ROOT, demo_date=None, theme_registry=DEFAULT_THEME_REG
         ("theme-archive.js", (SRC / "theme-archive.js").read_text(encoding="utf-8")),
         ("theme-timeline.js", (SRC / "theme-timeline.js").read_text(encoding="utf-8")),
         ("theme-media.js", (SRC / "theme-media.js").read_text(encoding="utf-8")),
+        ("theme-stage.js", (SRC / "theme-stage.js").read_text(encoding="utf-8")),
         ("theme-community.js", (SRC / "theme-community.js").read_text(encoding="utf-8")),
         ("theme-library.js", (SRC / "theme-library.js").read_text(encoding="utf-8")),
         ("tldts.umd.min.js", domain_js), ("demo.js", data_js), ("icons.js", icon_js),
@@ -179,8 +225,9 @@ def main(destination_root=ROOT, demo_date=None, theme_registry=DEFAULT_THEME_REG
     starter = (ROOT / "community/examples/starter/starter.pageago-theme").read_bytes()
     template = template.replace("<!-- THEME ARCHIVE EXAMPLE -->", "data:application/zip;base64," + base64.b64encode(starter).decode("ascii"))
     template = template.replace("<!-- THEME REGISTRY -->", f'<meta name="pageago-theme-registry" content="{registry}">')
+    template = template.replace("<!-- THEME STAGE BASE -->", f'<meta name="pageago-theme-stage-base" content="{stage_base}">')
     csp="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
-    connection = "connect-src " + (origin or "'none'")
+    connection = "connect-src " + (origin or "'none'") + (f"; frame-src {stage_origin}" if stage_origin else "")
     csp = csp.replace("connect-src 'none'", connection)
     inline_scripts = "\n".join(source for _, source in scripts)
     favicon = base64.b64encode((HERE / "assets/pageago/pageago-32.png").read_bytes()).decode("ascii")
@@ -232,9 +279,12 @@ def parse_args(argv=None):
                           help="URL of the community registry (themes.json on raw.githubusercontent.com); defaults to the official registry")
     registry.add_argument("--no-theme-registry", action="store_const", const=None, dest="theme_registry",
                           help="omit the community registry for a fully offline build")
+    parser.add_argument("--theme-stage-base", type=parse_theme_stage_base, default=None,
+                        help="base URL (ending in /) of hosted sandboxed stages on <owner>.github.io or loopback")
     return parser.parse_args(argv)
 
 
 if __name__ == "__main__":
     args = parse_args()
-    main(destination_root=args.output_dir.resolve(), demo_date=args.demo_date, theme_registry=args.theme_registry)
+    main(destination_root=args.output_dir.resolve(), demo_date=args.demo_date,
+         theme_registry=args.theme_registry, theme_stage_base=args.theme_stage_base)

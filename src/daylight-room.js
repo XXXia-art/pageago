@@ -460,6 +460,7 @@
       setDialMinute(value) {
         if (disposed || !Number.isFinite(value)) return;
         view.PageAgoThemeMedia?.setMinute(value);
+        view.PageAgoThemeStage?.setMinute(value);
         if (value === dialMinute) return;
         dialMinute = value;
         if (appearance() !== 'cyberpunk') return;

@@ -1,105 +1,113 @@
-// What the pull-request check accepts and refuses. A local server stands in for raw.githubusercontent.com.
+// What the pull-request check accepts and refuses for unified sandboxed stage submissions.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { checkEntries, checkRegistry } from '../community/check-registry.mjs';
 
-const starter = readFileSync(new URL('../community/examples/starter/starter.pageago-theme', import.meta.url));
-const entry = (over = {}) => ({id: 'starter', name: '起步主题', author: 'PageAgo', repo: 'good/theme', ...over});
+const EXAMPLES_DIR = fileURLToPath(new URL('../community/examples', import.meta.url));
+const STARTER_DIR = path.join(EXAMPLES_DIR, 'stage-starter');
+const entry = (over = {}) => ({id: 'stage-starter', name: '星轨天球仪 3D', author: 'PageAgo', ...over});
 const messages = problems => problems.map(problem => problem.message).join(' | ');
 
-// Each repository is a map of file name -> bytes; anything not listed is a 404.
-async function withHost(repos, run) {
-  const server = createServer((req, res) => {
-    const [, user, repo, ref, ...file] = req.url.split('/');
-    const bytes = repos[`${user}/${repo}`]?.[file.join('/')];
-    if (ref !== 'HEAD' || !bytes) { res.writeHead(404).end('missing'); return; }
-    res.writeHead(200).end(bytes);
-  });
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+async function withTempStages(fn) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'pageago-stages-'));
   try {
-    await run('http://127.0.0.1:' + server.address().port);
+    cpSync(STARTER_DIR, path.join(dir, 'stage-starter'), {recursive: true});
+    return await fn(dir);
   } finally {
-    await new Promise(resolve => server.close(resolve));
+    rmSync(dir, {recursive: true, force: true});
   }
 }
 
-test('a complete, licensed theme in a public repository passes', async () => {
-  await withHost({'good/theme': {'theme.pageago-theme': starter, LICENSE: 'MIT'}}, async base => {
-    assert.deepEqual(await checkRegistry([entry()], {base}), []);
-  });
+test('a complete, licensed, offline-CSP stage passes checkRegistry', async () => {
+  assert.deepEqual(await checkRegistry([], {}), []);
+  assert.deepEqual(await checkRegistry([entry()], {stagesDir: EXAMPLES_DIR}), []);
 });
 
-test('an empty registry and any accepted license file name are fine', async () => {
-  assert.deepEqual(await checkRegistry([], {offline: true}), []);
+test('any accepted license file name passes, and a stage without a license is refused', async () => {
   for (const name of ['LICENSE.md', 'LICENSE.txt', 'COPYING']) {
-    await withHost({'good/theme': {'theme.pageago-theme': starter, [name]: 'x'}}, async base => {
-      assert.deepEqual(await checkRegistry([entry()], {base}), [], name);
+    await withTempStages(async stagesDir => {
+      unlinkSync(path.join(stagesDir, 'stage-starter', 'LICENSE'));
+      writeFileSync(path.join(stagesDir, 'stage-starter', name), 'MIT');
+      assert.deepEqual(await checkRegistry([entry()], {stagesDir}), [], name);
     });
   }
-});
-
-test('a repository without a license is refused', async () => {
-  await withHost({'good/theme': {'theme.pageago-theme': starter}}, async base => {
-    assert.match(messages(await checkRegistry([entry()], {base})), /许可证文件/);
+  await withTempStages(async stagesDir => {
+    unlinkSync(path.join(stagesDir, 'stage-starter', 'LICENSE'));
+    assert.match(messages(await checkRegistry([entry()], {stagesDir})), /许可证文件/);
   });
 });
 
-test('a missing, private or misplaced package is refused with where to put it', async () => {
-  await withHost({'good/theme': {LICENSE: 'MIT'}}, async base => {
-    assert.match(messages(await checkRegistry([entry()], {base})), /默认分支根目录里没有 theme\.pageago-theme/);
-    assert.match(messages(await checkRegistry([entry({repo: 'nobody/nothing'})], {base})), /没有 theme\.pageago-theme/);
+test('missing stage folders, missing stage.html or mismatched manifest metadata are refused', async () => {
+  await withTempStages(async stagesDir => {
+    assert.match(messages(await checkRegistry([entry({id: 'nobody'})], {stagesDir})), /找不到舞台目录/);
+    assert.match(messages(await checkRegistry([entry({name: '别的名字'})], {stagesDir})), /name 是 "星轨天球仪 3D"/);
+    assert.match(messages(await checkRegistry([entry({author: '别人'})], {stagesDir})), /author 是 "PageAgo"/);
+    unlinkSync(path.join(stagesDir, 'stage-starter', 'stage.html'));
+    assert.match(messages(await checkRegistry([entry()], {stagesDir})), /缺少 stage\.html/);
   });
 });
 
-test('a package that does not validate, or is not a package, is refused', async () => {
-  for (const bytes of [Buffer.from('plain text'), starter.subarray(0, 300), Buffer.alloc(1300 * 1024, 7)]) {
-    await withHost({'good/theme': {'theme.pageago-theme': bytes, LICENSE: 'MIT'}}, async base => {
-      assert.match(messages(await checkRegistry([entry()], {base})), /未通过校验|上限/);
-    });
-  }
-});
+test('stage.html must declare default-src none and connect-src none and reference no external URLs', async () => {
+  await withTempStages(async stagesDir => {
+    const htmlPath = path.join(stagesDir, 'stage-starter', 'stage.html');
+    writeFileSync(htmlPath, '<!doctype html><title>No CSP</title><script src="./stage.js"></script>');
+    assert.match(messages(await checkRegistry([entry()], {stagesDir})), /Content-Security-Policy/);
 
-test('the registry entry must match the package it points at', async () => {
-  await withHost({'good/theme': {'theme.pageago-theme': starter, LICENSE: 'MIT'}}, async base => {
-    const wrongId = messages(await checkRegistry([entry({id: 'other'})], {base}));
-    assert.match(wrongId, /id 是 "starter"/);
-    assert.match(messages(await checkRegistry([entry({name: '别的名字'})], {base})), /name 是 "起步主题"/);
-    assert.match(messages(await checkRegistry([entry({author: 'someone'})], {base})), /author 是 "PageAgo"/);
+    writeFileSync(htmlPath,
+      '<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; connect-src https://evil.test">');
+    const badCsp = messages(await checkRegistry([entry()], {stagesDir}));
+    assert.match(badCsp, /connect-src 'none'/);
+    assert.match(badCsp, /外部网络域名/);
+
+    writeFileSync(htmlPath,
+      '<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; connect-src \'none\'"><script src="https://cdn.evil.test/three.js"></script>');
+    assert.match(messages(await checkRegistry([entry()], {stagesDir})), /外部网络链接/);
   });
 });
 
-test('entry shape problems are reported without touching the network', async () => {
+test('disallowed files, hidden files and external CSS imports in a stage folder are refused', async () => {
+  await withTempStages(async stagesDir => {
+    const folder = path.join(stagesDir, 'stage-starter');
+    writeFileSync(path.join(folder, '.DS_Store'), 'x');
+    writeFileSync(path.join(folder, 'payload.exe'), 'x');
+    writeFileSync(path.join(folder, 'bad.css'), '@import "https://evil.test/a.css";');
+    const issues = messages(await checkRegistry([entry()], {stagesDir}));
+    assert.match(issues, /隐藏文件/);
+    assert.match(issues, /不支持的文件类型/);
+    assert.match(issues, /@import 或外部网络链接/);
+  });
+});
+
+test('entry shape problems are reported immediately', () => {
   const cases = [
     [[entry({id: 'Bad Id'})], /id 请使用小写/],
     [[entry({id: 'x'.repeat(49)})], /最多 48/],
     [[entry({name: ''})], /name 须为/],
     [[entry({name: ' padded '})], /name 须为/],
     [[entry({author: 'x'.repeat(61)})], /author 须为/],
-    [[entry({name: 'rtl‮override'})], /name 须为/],
-    [[entry({repo: '../evil'})], /用户名\/仓库名/],
-    [[entry({repo: 'https://evil.example/x'})], /用户名\/仓库名/],
-    [[entry({repo: 'a/b/c'})], /用户名\/仓库名/],
-    [[{id: 'a', name: 'A', author: 'B'}], /缺少字段 "repo"/],
+    [[entry({name: 'rtl\u202eoverride'})], /name 须为/],
+    [[{id: 'a', name: 'A'}], /缺少字段 "author"/],
+    [[{...entry(), repo: 'old/repo'}], /不支持的字段 "repo"/],
     [[{...entry(), screenshot: 'x.png'}], /不支持的字段 "screenshot"/],
     [[null], /必须是一个对象/],
     [['text'], /必须是一个对象/],
     [{themes: []}, /JSON 数组/],
-    [[entry(), entry({repo: 'other/theme'})], /id "starter" 与第 1 条重复/],
-    [[entry(), entry({id: 'second'})], /仓库 "good\/theme" 与第 1 条重复/],
-    [[entry(), entry({id: 'second', repo: 'GOOD/Theme'})], /重复/],
+    [[entry(), entry({name: '第二个'})], /id "stage-starter" 与第 1 条重复/],
   ];
   for (const [list, pattern] of cases) {
     assert.match(messages(checkEntries(list)), pattern, JSON.stringify(list).slice(0, 80));
-    // An unreachable host proves nothing is fetched when the entry itself is wrong.
-    assert.ok((await checkRegistry(list, {base: 'http://127.0.0.1:9'})).length > 0);
   }
 });
 
 test('one bad entry does not stop the others from being checked', async () => {
-  await withHost({'good/theme': {'theme.pageago-theme': starter, LICENSE: 'MIT'}}, async base => {
-    const problems = await checkRegistry([entry({id: 'broken', repo: 'nobody/nothing'}), entry()], {base});
-    assert.deepEqual(problems.map(problem => problem.id), ['broken']);
+  await withTempStages(async stagesDir => {
+    mkdirSync(path.join(stagesDir, 'broken'));
+    const problems = await checkRegistry([entry({id: 'broken'}), entry()], {stagesDir});
+    assert.ok(problems.length > 0);
+    assert.deepEqual([...new Set(problems.map(p => p.id))], ['broken']);
   });
 });

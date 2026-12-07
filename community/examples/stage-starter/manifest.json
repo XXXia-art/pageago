@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "stage-starter",
+  "name": "星轨天球仪 3D",
+  "author": "PageAgo",
+  "version": "1.0.0",
+  "palette": {
+    "paper": "#0f1523",
+    "ink": "#e6edf7",
+    "accent": "#f4a261"
+  },
+  "shape": "pill",
+  "font": "mono",
+  "timeline": {
+    "points": [
+      [0.03, 0.72],
+      [0.26, 0.32],
+      [0.50, 0.68],
+      [0.74, 0.28],
+      [0.97, 0.64]
+    ],
+    "stroke": "#f4a261",
+    "width": 4,
+    "marker": "diamond",
+    "labelSide": "alternate"
+  },
+  "layout": {
+    "scenePosition": "before",
+    "sceneWidth": "wide"
+  },
+  "stage": {
+    "path": "stage-starter/stage.html",
+    "placement": "room",
+    "aspectRatio": 2.4
+  }
+}

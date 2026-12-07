@@ -14,7 +14,7 @@
 
 记录、主题和偏好保存在本机。此版本没有账户、云同步或遥测。PageAgo 不会将浏览记录发送给开发者、广告商或其他第三方，也不会出售这些记录。网站图标取自浏览器本机缓存或扩展附带的素材。点击记录中的网址会让浏览器打开你选中的网站。
 
-记录与显示时间轴不联网。如果你使用的版本带有社区主题库，只有在你打开「主题库 → 社区」或预览、安装社区主题时，扩展才会向 GitHub 的 `raw.githubusercontent.com` 请求主题清单和作者仓库里的主题包。请求不含 Cookie，也不含任何浏览记录，但 GitHub 会看到你的 IP 地址和请求的文件。
+记录与显示时间轴不联网。如果你使用的版本带有社区主题库，只有在你打开「主题库 → 社区」或预览、安装社区主题时，扩展才会向 GitHub 的 `raw.githubusercontent.com` 请求主题清单和主题包；如果你主动启用了交互沙盒舞台类主题，隔离的 `<iframe sandbox="allow-scripts">` 会从官方 GitHub Pages（`xxxia-art.github.io`）加载该舞台的静态页面，并仅接收脱敏的时刻与活跃度等级数字。所有请求均不含 Cookie，也不含任何浏览记录，但 GitHub 会看到你的 IP 地址和请求的文件。
 
 ## 你的控制选项
 
@@ -34,7 +34,7 @@ Window focus, minimized state and the system’s idle or lock state determine wh
 
 Records, themes and preferences are stored locally. This package has no accounts, cloud sync or telemetry. PageAgo does not send browsing records to its developers, advertisers or other third parties, or sell them. Site icons come from bundled assets or the browser’s local cache. Selecting a recorded link opens that website in your browser.
 
-Recording and viewing the timeline make no network requests. If your build includes the community theme library, the extension contacts GitHub's `raw.githubusercontent.com` only when you open *Theme library → Community*, or preview or install a community theme, to read the theme list and the author's package. Requests carry no cookies and no browsing records, but GitHub can see your IP address and the files requested.
+Recording and viewing the timeline make no network requests. If your build includes the community theme library, the extension contacts GitHub's `raw.githubusercontent.com` only when you open *Theme library → Community*, or preview or install a community theme, to read the theme list and package; if you activate an interactive web-stage theme, a sandboxed `<iframe sandbox="allow-scripts">` loads that reviewed static stage from the project's GitHub Pages (`xxxia-art.github.io`) and receives only anonymized time-of-day and coarse activity-tier numbers. Requests carry no cookies and no browsing records, but GitHub can see your IP address and the files requested.
 
 Use the toolbar to view your timeline and Settings to pause recording. Existing records are retained when paused. Recording also pauses near the 8 MiB limit. In page details you can delete one interval or that URL’s visits on a selected day. Clearing all records in Settings pauses the recorder. Uninstalling the extension removes its local data from that profile.
 
