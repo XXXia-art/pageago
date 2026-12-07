@@ -9,7 +9,7 @@ import { checkEntries, checkRegistry } from '../community/check-registry.mjs';
 
 const EXAMPLES_DIR = fileURLToPath(new URL('../community/examples', import.meta.url));
 const STARTER_DIR = path.join(EXAMPLES_DIR, 'stage-starter');
-const entry = (over = {}) => ({id: 'stage-starter', name: '星轨天球仪 3D', author: 'PageAgo', ...over});
+const entry = (over = {}) => ({id: 'stage-starter', name: '起步舞台', author: 'PageAgo', ...over});
 const messages = problems => problems.map(problem => problem.message).join(' | ');
 
 async function withTempStages(fn) {
@@ -44,7 +44,7 @@ test('any accepted license file name passes, and a stage without a license is re
 test('missing stage folders, missing stage.html or mismatched manifest metadata are refused', async () => {
   await withTempStages(async stagesDir => {
     assert.match(messages(await checkRegistry([entry({id: 'nobody'})], {stagesDir})), /找不到舞台目录/);
-    assert.match(messages(await checkRegistry([entry({name: '别的名字'})], {stagesDir})), /name 是 "星轨天球仪 3D"/);
+    assert.match(messages(await checkRegistry([entry({name: '别的名字'})], {stagesDir})), /name 是 "起步舞台"/);
     assert.match(messages(await checkRegistry([entry({author: '别人'})], {stagesDir})), /author 是 "PageAgo"/);
     unlinkSync(path.join(stagesDir, 'stage-starter', 'stage.html'));
     assert.match(messages(await checkRegistry([entry()], {stagesDir})), /缺少 stage\.html/);

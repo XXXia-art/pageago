@@ -274,27 +274,6 @@
     if (restoreFocus) trigger.focus({preventScroll: true});
   }
 
-  function paintThumbnails() {
-    const rooftop = panel.querySelector('.theme-library-rooftop');
-    if (rooftop && !rooftop.shadowRoot) {
-      const frame = document.getElementById('cyberpunk-rooftop-template')?.content.firstElementChild;
-      if (frame) {
-        const still = frame.cloneNode(true);
-        still.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-        rooftop.attachShadow({mode: 'open'}).append(still);
-      }
-    }
-    const remaining = panel.querySelectorAll('.theme-library-landscape canvas:not([data-painted])');
-    if (!remaining.length || !window.TraceThemeScenes) return;
-    const scenes = window.TraceThemeScenes.create(document);
-    for (const canvas of remaining) {
-      const context = canvas.getContext('2d');
-      if (!context) continue;
-      scenes.draw(context, canvas.closest('[data-theme]').dataset.theme, 18 * 60 + 30, 0);
-      canvas.dataset.painted = 'true';
-    }
-  }
-
   trigger.addEventListener('click', () => {
     if (!panel.hidden) {
       close(true);
@@ -304,7 +283,6 @@
     trigger.setAttribute('aria-expanded', 'true');
     panel.hidden = false;
     showView('mine');
-    paintThumbnails();
     const focus = choices.find(choice => choice.checked) || byId('theme-installed-list').querySelector('[aria-pressed="true"]');
     (focus || byId('theme-library-close')).focus({preventScroll: true});
   });

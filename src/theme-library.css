@@ -60,7 +60,7 @@
 
 .theme-library-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 9px;
   min-width: 0;
   margin: 0;
@@ -103,17 +103,6 @@
   background: var(--mini-paper);
   outline: 1px solid transparent;
   outline-offset: 2px;
-}
-
-.theme-library-card[data-theme="mist"] .theme-library-swatch {
-  --mini-paper: #e7eeed;
-  --mini-ink: #273a3b;
-  --mini-track: #d5e2df;
-}
-.theme-library-card[data-theme="dusk"] .theme-library-swatch {
-  --mini-paper: #202632;
-  --mini-ink: #ececf0;
-  --mini-track: #394253;
 }
 
 /* Keep the three visits in the same places so the theme is what changes. */
@@ -172,34 +161,6 @@
   border-left: 1px solid color-mix(in srgb, var(--visit) 72%, var(--mini-paper));
   border-bottom: 3px solid var(--visit);
 }
-
-/* The illustrated themes show a still from their actual scene above a miniature track. */
-.theme-library-card[data-theme="cyberpunk"] .theme-library-swatch {
-  --mini-paper: #10212b; --mini-track: #315563; --mini-ink: #a5f4ec;
-  --mini-a: #63ebe0; --mini-b: #dab8ff; --mini-c: #ff947e;
-}
-.theme-library-card[data-theme="jianghu"] .theme-library-swatch {
-  --mini-paper: #efe5cc; --mini-track: #bbae8e; --mini-ink: #4b4c3d;
-  --mini-a: #b24e37; --mini-b: #667e65; --mini-c: #90785d;
-}
-.theme-library-card[data-theme="pokedex"] .theme-library-swatch {
-  --mini-paper: #e5edd7; --mini-track: #abc49c; --mini-ink: #284235;
-  --mini-a: #bb4b45; --mini-b: #538465; --mini-c: #8375ac;
-}
-.theme-library-landscape canvas, .theme-library-rooftop {
-  position: absolute;
-  inset: 0 0 14px;
-  width: 100%;
-  height: calc(100% - 14px);
-}
-.theme-library-landscape canvas {
-  object-fit: cover;
-  image-rendering: pixelated;
-}
-.theme-library-landscape::before { bottom: 4px; height: 3px; }
-.theme-library-landscape::after { display: none; }
-.theme-library-landscape i:nth-of-type(n) { bottom: 4px; height: 5px; background: var(--visit); }
-.theme-library-landscape i::before, .theme-library-landscape i::after { display: none; }
 
 .theme-library-name {
   padding-inline-start: 3px;

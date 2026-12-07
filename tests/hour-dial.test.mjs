@@ -315,54 +315,6 @@ try {
   await page.mouse.up();
   await expectFlatTicks();
 
-  // A theme preview can be cancelled while the dial is locked to a minute.
-  const themeMenu = page.locator('#theme-library-open');
-  const city = page.locator('.theme-library-card[data-theme="cyberpunk"]');
-  const canvas = page.locator('#daylight-canvas');
-  const cityAt = minute => page.locator(
-    'html[data-appearance-theme="cyberpunk"] #daylight-canvas[data-daylight-ready="true"][data-minute="' + minute + '"]'
-  ).waitFor({state: 'visible'});
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await slider.press('Home');
-  await themeMenu.click();
-  await city.click();
-  await cityAt(0);
-  await page.locator('#theme-library-close').click();
-  assert.notEqual(await page.locator('html').getAttribute('data-appearance-theme'), 'cyberpunk');
-  assert.equal(await readMinute(), 0);
-  await themeMenu.click();
-  await city.click();
-  await page.locator('#theme-library-apply').click();
-  await slider.press('End');
-  await cityAt(1440);
-  const nightFrame = await canvas.evaluate(element => element.toDataURL());
-
-  // Changing the day resets the visible dial to noon, including on a day with no visits.
-  await page.locator('#date-previous').click();
-  await expectNoonOverview();
-  await cityAt(720);
-  assert.notEqual(await canvas.evaluate(element => element.toDataURL()), nightFrame, 'noon and midnight render distinct city lighting');
-  await page.locator('#date-next').click();
-  await expectNoonOverview();
-  await cityAt(720);
-  await slider.press('End');
-  await cityAt(1440);
-
-  // In a shallow window ambient light above the time ruler remains visible while the city scene is offscreen.
-  const shelterLight = () => page.locator('#rooftop-shelter .shelter-view').evaluate(
-    element => Number(getComputedStyle(element, '::before').opacity));
-  assert.equal(await shelterLight(), 0, 'midnight fades out the daylight layer');
-  await page.setViewportSize({width: 1280, height: 480});
-  await slider.evaluate(element => element.focus({preventScroll: true}));
-  await page.evaluate(() => window.scrollTo(0, 0));
-  const roomOffscreen = () => canvas.evaluate(element => element.getBoundingClientRect().top >= innerHeight);
-  assert.ok(await roomOffscreen());
-  await page.keyboard.press('Home');
-  for (let hour = 0; hour < 12; hour++) await page.keyboard.press('PageUp');
-  assert.equal(await readMinute(), 720);
-  assert.ok(await roomOffscreen());
-  assert.equal(await shelterLight(), 1, 'noon reaches the shelter while the small scene is offscreen');
-
   assert.deepEqual(errors, []); assert.deepEqual(external, []);
   console.log('PASS 30 ticks at 48-minute intervals, desktop layout, speed-responsive wheel crest and zoom, live scrubbing, cancel and release, noon overview reset, keyboard, reduced motion and DST.');
 } finally {

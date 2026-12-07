@@ -1,39 +1,3 @@
-html[data-appearance-theme="mist"] {
-  color-scheme: light;
-  --paper: #e7eeed;
-  --ink: #273a3b;
-  --muted: #526a68;
-  --line: #bdcecb;
-  --appearance-track: #d5e2df;
-  --appearance-tick: #849d99;
-  --appearance-surface: #f3f7f5;
-  --appearance-hover: #dbe8e5;
-  --appearance-accent: #426d68;
-  --appearance-on-accent: #fff;
-  --appearance-danger: #98482f;
-  --appearance-icon: #f5f8f6;
-  --appearance-capsule: grayscale(.92) sepia(.13) hue-rotate(109deg) brightness(1.035);
-  --appearance-shadow: 0 12px 36px rgb(39 65 63 / 12%);
-}
-
-html[data-appearance-theme="dusk"] {
-  color-scheme: dark;
-  --paper: #202632;
-  --ink: #ececf0;
-  --muted: #b2bdcf;
-  --line: #465164;
-  --appearance-track: #303949;
-  --appearance-tick: #79869a;
-  --appearance-surface: #2b3342;
-  --appearance-hover: #394557;
-  --appearance-accent: #bdc7ea;
-  --appearance-on-accent: #232b3c;
-  --appearance-danger: #f4ab96;
-  --appearance-icon: #e1e5ea;
-  --appearance-capsule: grayscale(1) invert(1) contrast(.76) brightness(1.22) sepia(.22) hue-rotate(176deg);
-  --appearance-shadow: 0 12px 36px rgb(8 11 18 / 28%);
-}
-
 html[data-appearance-theme] {
   color: var(--ink);
   background-color: var(--paper);
@@ -157,18 +121,6 @@ html[data-appearance-theme] {
   }
   & .heatmap-cell:is(:not(:disabled):hover, :focus-visible) { outline-color: var(--appearance-accent); }
 }
-
-html[data-appearance-theme="mist"] #activity-heatmap {
-  --heat-0: #d5e1de; --heat-1: #b6d6c9; --heat-2: #83b6a4; --heat-3: #568e7c; --heat-4: #356456;
-}
-html[data-appearance-theme="dusk"] #activity-heatmap {
-  --heat-0: #303949; --heat-1: #435668; --heat-2: #628088; --heat-3: #8db3a8; --heat-4: #bfe2c7;
-}
-html[data-appearance-theme="dusk"] .block {
-  background: color-mix(in srgb, var(--tone) 77%, #f4f4f8);
-}
-html[data-appearance-theme="dusk"] .circular-arc { filter: brightness(1.2); }
-html[data-appearance-theme="dusk"] .site-icon[data-icon-source] { background: var(--appearance-icon); }
 
 @media (prefers-contrast: more) {
   html[data-appearance-theme] {

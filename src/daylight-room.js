@@ -299,14 +299,10 @@
     const doc = canvas.ownerDocument, view = doc.defaultView;
     const ctx = canvas.getContext('2d'), files = window.TRACE_DAYLIGHT_IMAGES;
     const reduced = view.matchMedia('(prefers-reduced-motion: reduce)');
-    const themedScenes = view.TraceThemeScenes?.create(doc);
-    const rooftopArt = view.TraceCyberpunkRooftop;
-    const shelter = doc.getElementById('rooftop-shelter');
-    const appearance = () => doc.documentElement.dataset.appearanceTheme;
     let images = null, surface = null;
     let studyLoading = false, studyFailed = false;
-    let frame = 0, timer = 0, studyMinute = 540, dialMinute = 540;
-    let themeSeconds = 0, typingSeconds = 0, lastFrame = null;
+    let frame = 0, timer = 0, studyMinute = 540;
+    let typingSeconds = 0, lastFrame = null;
     const typingInterval = 1000 / 30;
     let nextTypingFrame = 0;
     let visible = false, disposed = false;
@@ -330,8 +326,7 @@
       view.clearTimeout(timer);
       timer = 0;
       if (!visible || disposed || doc.hidden) return;
-      const theme = appearance();
-      const minute = theme === 'cyberpunk' ? dialMinute : studyMinute;
+      const minute = studyMinute;
       if (!ctx) return;
       const bounds = canvas.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
@@ -344,41 +339,33 @@
       }
       const delta = lastFrame === null || reduced.matches ? 0 : Math.min(.4, Math.max(0, (now-lastFrame)/1000));
       lastFrame = now;
-      if (themedScenes?.has(theme)) {
-        themeSeconds += delta;
-        const seconds = reduced.matches ? 0 : themeSeconds;
-        themedScenes.draw(ctx, theme, minute, Math.floor(seconds/.24) % 264);
-        delete canvas.dataset.activity;
-        if (!reduced.matches) timer = view.setTimeout(schedule, 240);
-      } else {
-        if (!images) {
-          ctx.clearRect(0, 0, width, height);
-          canvas.dataset.daylightReady = studyFailed ? 'error' : 'false';
-          loadStudy();
-          return;
-        }
-        if (!surface || surface.width !== width || surface.height !== height) {
-          surface = createSurface(doc, images.day, images.linen, width, height);
-        }
-        const relight = surface.paintedMinute !== minute || canvas.dataset.activity !== 'code';
-        if (relight) {
-          paintStudy(ctx, surface, images.cat, minute);
-          surface.paintedMinute = minute;
-          surface.typing.capture(ctx);
-        }
-        if (reduced.matches) {
-          surface.typing.draw(ctx, 0);
-        } else {
-          typingSeconds += delta;
-          const due = now + .5 >= nextTypingFrame;
-          if (relight || due) surface.typing.draw(ctx, typingSeconds);
-          if (due) nextTypingFrame = now + typingInterval;
-          // Only the hand patch wakes at rest. A new dial position still goes
-          // directly to the next display frame, including on high-refresh screens.
-          timer = view.setTimeout(schedule, Math.max(1, nextTypingFrame - now - 4));
-        }
-        canvas.dataset.activity = 'code';
+      if (!images) {
+        ctx.clearRect(0, 0, width, height);
+        canvas.dataset.daylightReady = studyFailed ? 'error' : 'false';
+        loadStudy();
+        return;
       }
+      if (!surface || surface.width !== width || surface.height !== height) {
+        surface = createSurface(doc, images.day, images.linen, width, height);
+      }
+      const relight = surface.paintedMinute !== minute || canvas.dataset.activity !== 'code';
+      if (relight) {
+        paintStudy(ctx, surface, images.cat, minute);
+        surface.paintedMinute = minute;
+        surface.typing.capture(ctx);
+      }
+      if (reduced.matches) {
+        surface.typing.draw(ctx, 0);
+      } else {
+        typingSeconds += delta;
+        const due = now + .5 >= nextTypingFrame;
+        if (relight || due) surface.typing.draw(ctx, typingSeconds);
+        if (due) nextTypingFrame = now + typingInterval;
+        // Only the hand patch wakes at rest. A new dial position still goes
+        // directly to the next display frame, including on high-refresh screens.
+        timer = view.setTimeout(schedule, Math.max(1, nextTypingFrame - now - 4));
+      }
+      canvas.dataset.activity = 'code';
       const wholeMinute = String(Math.floor(minute));
       if (canvas.dataset.minute !== wholeMinute) canvas.dataset.minute = wholeMinute;
       if (canvas.dataset.daylightReady !== 'true') canvas.dataset.daylightReady = 'true';
@@ -389,12 +376,6 @@
       animationState();
       if (visible) schedule();
     });
-    // The shelter can still be in view when a short window crops out the scene.
-    function lightShelter() {
-      if (shelter && appearance() === 'cyberpunk' && !doc.documentElement.hasAttribute('data-embed')) {
-        rooftopArt.lightShelter(shelter, dialMinute);
-      }
-    }
     function handleVisibility() {
       animationState();
       if (!doc.hidden) schedule();
@@ -404,8 +385,7 @@
       schedule();
     }
     function handleAppearance() {
-      lightShelter();
-      if (!themedScenes?.has(appearance())) loadStudy();
+      loadStudy();
       animationState();
       schedule();
     }
@@ -443,7 +423,7 @@
         schedule();
       }).catch(() => {
         studyFailed = true;
-        if (!disposed && !themedScenes?.has(appearance())) canvas.dataset.daylightReady = 'error';
+        if (!disposed) canvas.dataset.daylightReady = 'error';
       });
     }
 
@@ -453,19 +433,12 @@
         const next = clamp(localMinute, 0, 1440);
         if (studyMinute === next) return;
         studyMinute = next;
-        if (appearance() !== 'cyberpunk' && visible && !doc.hidden) schedule();
+        if (visible && !doc.hidden) schedule();
       },
-      // A fresh day opens the study in morning light. The city reads the
-      // actual dial face, including its noon overview and cancelled previews.
       setDialMinute(value) {
         if (disposed || !Number.isFinite(value)) return;
         view.PageAgoThemeMedia?.setMinute(value);
         view.PageAgoThemeStage?.setMinute(value);
-        if (value === dialMinute) return;
-        dialMinute = value;
-        if (appearance() !== 'cyberpunk') return;
-        lightShelter();
-        if (visible && !doc.hidden) schedule();
       },
       dispose() {
         disposed = true;

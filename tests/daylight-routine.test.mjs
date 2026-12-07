@@ -53,10 +53,6 @@ async function openRoom(t, {reduced = true} = {}) {
   const window = {
     TRACE_DAYLIGHT_IMAGES: {day: 'apartment-day.webp', floor: 'neutral-floor.webp',
       window: 'bare-window.webp', linen: 'linen.webp', badges: 'apartment-badges.webp', cat: 'shanghai-cat.webp'},
-    TraceThemeScenes: {create: () => ({
-      has: id => id === 'cyberpunk',
-      draw: (ctx, id, minute, frame) => themed.push({id, minute, frame})
-    })},
     matchMedia: () => preference, performance,
     requestAnimationFrame(fn) { frames.set(++serial, fn); return serial; },
     cancelAnimationFrame(id) { frames.delete(id); },
@@ -211,33 +207,6 @@ test('the linen hangs at the window edges by day and transmits city light after 
     const alpha = data[(Math.floor(height/2)*width + Math.floor(width/2))*4+3];
     assert.ok(alpha > 0 && alpha < 255, 'the weave lets the evening lights through');
   }
-});
-
-test('a theme can animate at the dial time and surrender its timer on return to the reduced-motion study', async t => {
-  const {room, timers, themed, setReduced, paint, setTheme, idle} = await openRoom(t, {reduced:false});
-  room.setMinute(720);
-  paint();
-  setTheme('cyberpunk');
-  room.setDialMinute(1100);
-  paint(1000);
-  assert.deepEqual(themed.at(-1), {id:'cyberpunk', minute:1100, frame:0});
-  assert.equal(timers.size, 1);
-  const [[id, tick]] = timers;
-  timers.delete(id);
-  tick();
-  paint(1310);
-  assert.ok(themed.at(-1).frame > 0, 'the alternate scene advances at a parked dial time');
-  setReduced(true);
-  paint(1600);
-  assert.equal(themed.at(-1).frame, 0);
-  idle();
-  setReduced(false);
-  paint(1910);
-  assert.equal(timers.size, 1);
-  setTheme('paper');
-  setReduced(true);
-  paint(5000);
-  idle();
 });
 
 test('typing at a parked minute updates a cropped hand region at most 30 times per second', async t => {

@@ -4,7 +4,6 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const { JSDOM } = createRequire(import.meta.url)('jsdom');
-// 源码在 src/，第三方在仓库根的 vendor/，按顺序解析。
 const source = name => {
   for (const root of ['../src/', '../']) {
     try { return readFileSync(new URL(root + name, import.meta.url), 'utf8'); } catch {}
@@ -50,7 +49,14 @@ async function chooseFile(page, theme) {
   await settle();
 }
 
-test('catalog preview cancels, installs offline, and remains selectable after switching to a built-in', async t => {
+test('only the warm-paper default theme ships built-in', t => {
+  const page = fixture(t);
+  const builtins = [...page.document.querySelectorAll('input[name="appearance-theme"]')].map(el => el.value);
+  assert.deepEqual(builtins, ['paper']);
+  assert.equal(page.theme(), 'paper');
+});
+
+test('catalog preview cancels, installs offline, and remains selectable after returning to paper', async t => {
   const calls = [];
   const service = gallery(example);
   const list = service.list;
@@ -79,8 +85,9 @@ test('catalog preview cancels, installs offline, and remains selectable after sw
   const restored = fixture(t, {...page.localStorage});
   assert.equal(restored.theme(), 'community');
   restored.open();
-  restored.preview('dusk');
+  restored.preview('paper');
   restored.apply();
+  assert.equal(restored.theme(), 'paper');
   restored.open();
   restored.click('#theme-installed-list button');
   restored.apply();
@@ -108,7 +115,6 @@ test('clicking an installed theme in Community fetches the latest repo version a
   page.apply();
   assert.equal(page.document.documentElement.style.getPropertyValue('--community-paper'), '#eaf1ec');
 
-  // When the remote package has not changed, previewing it again keeps Apply disabled.
   page.open();
   view(page, 'community');
   await settle();
@@ -118,7 +124,6 @@ test('clicking an installed theme in Community fetches the latest repo version a
   assert.equal(applyButton.disabled, true);
   page.close();
 
-  // Author pushes an update to their repository without changing the registry entry.
   remote = {...remote, version: '1.1.0', palette: {...remote.palette, paper: '#dce9e2'}};
   page.open();
   view(page, 'community');
@@ -147,10 +152,10 @@ test('an interrupted fetch cannot replace a later choice or save anything', asyn
   page.click('#theme-catalog-list button');
   assert.equal(page.document.querySelector('#theme-library-apply').disabled, true);
   view(page, 'mine');
-  page.preview('mist');
+  page.preview('paper');
   done(example);
   await settle();
-  assert.equal(page.theme(), 'mist');
+  assert.equal(page.theme(), 'paper');
   assert.equal(page.localStorage.length, 0);
 });
 
@@ -163,7 +168,7 @@ test('choosing a file only previews it: nothing is sent and nothing is saved unt
   await chooseFile(page, example);
   assert.equal(page.theme(), 'community');
   assert.equal(page.localStorage.length, 0);
-  assert.equal(page.document.getElementById('theme-submit'), null, 'the extension no longer submits themes');
+  assert.equal(page.document.getElementById('theme-submit'), null);
   assert.deepEqual(calls, []);
   page.close();
   assert.equal(page.theme(), 'paper');
@@ -188,67 +193,37 @@ test('damaged stored packages are ignored; a failing installation preserves the 
   const page = fixture(t, {[savedKey]: broken});
   assert.equal(page.theme(), 'paper');
   page.open();
-  page.preview('mist');
-  page.apply();
-  page.open();
   view(page, 'studio');
   await chooseFile(page, example);
   page.window.Storage.prototype.setItem = () => { throw new Error('quota'); };
   page.apply();
   assert.equal(page.document.getElementById('theme-library-status').hidden, false);
-  assert.equal(page.localStorage.getItem(savedKey), 'mist');
-  page.close();
-  assert.equal(page.theme(), 'mist');
-});
-
-test('preview changes only the appearance until the user applies it', t => {
-  const page = fixture(t, { 'unrelated-key': 'untouched' });
-  const scene = page.document.querySelector('#scene');
-  page.open();
-  page.preview('dusk');
-  assert.equal(page.theme(), 'dusk');
-  assert.deepEqual({ ...page.localStorage }, { 'unrelated-key': 'untouched' });
+  assert.equal(page.localStorage.getItem(savedKey), broken);
   page.close();
   assert.equal(page.theme(), 'paper');
-  assert.equal(page.document.querySelector('#scene'), scene);
-  assert.deepEqual({ ...page.localStorage }, { 'unrelated-key': 'untouched' });
 });
 
-test('reopening restores the saved choice, even after dismissing a different preview', t => {
-  const page = fixture(t);
+test('reopening restores the saved choice, even after dismissing a different preview', async t => {
+  const page = fixture(t, {}, gallery(example));
   page.open();
-  page.preview('mist');
+  view(page, 'community');
+  await settle();
+  page.click('#theme-catalog-list [data-package-key]');
+  await settle();
   page.apply();
   const saved = { ...page.localStorage };
   const reopened = fixture(t, saved);
-  assert.equal(reopened.theme(), 'mist');
+  assert.equal(reopened.theme(), 'community');
   reopened.open();
-  reopened.preview('dusk');
+  reopened.preview('paper');
+  assert.equal(reopened.theme(), 'paper');
   reopened.document.activeElement.dispatchEvent(new reopened.window.KeyboardEvent('keydown', {
     key: 'Escape', bubbles: true, cancelable: true,
   }));
-  assert.equal(reopened.theme(), 'mist');
+  assert.equal(reopened.theme(), 'community');
   assert.deepEqual({ ...reopened.localStorage }, saved);
   reopened.open();
   reopened.preview('paper');
   reopened.apply();
   assert.equal(fixture(t, { ...reopened.localStorage }).theme(), 'paper');
 });
-
-for (const theme of ['cyberpunk', 'jianghu', 'pokedex']) {
-  test(`${theme} previews, cancels and persists independently`, t => {
-    const page = fixture(t);
-    const changes = [];
-    page.document.addEventListener('pageago:appearance-change', event => changes.push(event.detail.theme));
-    page.open();
-    page.preview(theme);
-    page.close();
-    assert.deepEqual(changes, [theme, 'paper']);
-    assert.equal(page.localStorage.length, 0);
-    page.open();
-    page.preview(theme);
-    page.apply();
-    assert.equal(fixture(t, { ...page.localStorage }).theme(), theme);
-    assert.deepEqual(changes, [theme, 'paper', theme]);
-  });
-}

@@ -196,9 +196,6 @@ html,body{margin:0;min-height:100%;background:var(--paper)}body{overflow-x:hidde
   overflow: hidden;
   pointer-events: none;
 }
-:root:is([data-appearance-theme="cyberpunk"], [data-appearance-theme="jianghu"], [data-appearance-theme="pokedex"]) #daylight-room {
-  --room-ratio: calc(704 / 378);
-}
 #daylight-canvas {
   display: block;
   inline-size: 100%;

@@ -176,13 +176,10 @@ def main(destination_root=ROOT, demo_date=None, theme_registry=DEFAULT_THEME_REG
     icon_js="window.TRACE_ICONS="+packed(icons)+";\n"
     stylesheets = (
         "dashboard.css", "date-control.css", "page-highlight.css", "day-search.css",
-        "circular-stats.css", "activity-heatmap.css", "appearance-themes.css", "world-themes.css", "community-theme.css",
+        "circular-stats.css", "activity-heatmap.css", "appearance-themes.css", "community-theme.css",
         "theme-media.css", "theme-stage.css", "theme-library.css", "theme-timeline.css",
     )
     css = "\n".join((SRC / name).read_text(encoding="utf-8") for name in stylesheets)
-    font_path = "assets/fonts/field-ledger.woff2"
-    font_data = base64.b64encode((HERE / font_path).read_bytes()).decode("ascii")
-    css = css.replace(f'url("{font_path}")', f'url("data:font/woff2;base64,{font_data}")')
     js=(SRC / "dashboard.js").read_text(encoding="utf-8")
     audio_js=(SRC / "dial-audio.js").read_text(encoding="utf-8")
     colors_js=(SRC / "site-colors.js").read_text(encoding="utf-8")
@@ -211,8 +208,6 @@ def main(destination_root=ROOT, demo_date=None, theme_registry=DEFAULT_THEME_REG
         ("daylight-sun.js", (SRC / "daylight-sun.js").read_text(encoding="utf-8")),
         ("daylight-curtains.js", (SRC / "daylight-curtains.js").read_text(encoding="utf-8")),
         ("daylight-typing.js", (SRC / "daylight-typing.js").read_text(encoding="utf-8")),
-        ("theme-scenes.js", (SRC / "theme-scenes.js").read_text(encoding="utf-8")),
-        ("cyberpunk-rooftop.js", (SRC / "cyberpunk-rooftop.js").read_text(encoding="utf-8")),
         ("daylight-room.js", (SRC / "daylight-room.js").read_text(encoding="utf-8")),
         ("hour-dial.js", (SRC / "hour-dial.js").read_text(encoding="utf-8")),
         ("day-search.js", (SRC / "day-search.js").read_text(encoding="utf-8")),
@@ -256,7 +251,7 @@ def main(destination_root=ROOT, demo_date=None, theme_registry=DEFAULT_THEME_REG
     for name,content in scripts:
         (extension / name).write_text(content,encoding="utf-8",newline="\n")
     for obsolete in ("daylight-dial.js", "day-panorama.js", "day-panorama.webp", "day-home-coding.webp", "day-home-asleep.webp",
-                     "daylight-routine.js", "daylight-actor.js"):
+                     "daylight-routine.js", "daylight-actor.js", "theme-scenes.js", "cyberpunk-rooftop.js"):
         (extension / obsolete).unlink(missing_ok=True)
     for name in VENDOR_NOTICES:
         shutil.copyfile(HERE / "vendor" / name,extension / name)

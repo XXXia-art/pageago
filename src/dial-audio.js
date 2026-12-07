@@ -4,10 +4,7 @@
 
   const PREFERENCE_KEY = 'trace.dialSound';
   const MIN_INTERVAL = 0.042;
-  const themes = new Set(['cyberpunk', 'jianghu', 'pokedex']);
-  const samples = new Map();
   const communityBuffers = new Map();
-  const TAU = 2 * Math.PI;
   let enabled = true;
   let context = null;
   let unlocking = null;
@@ -27,7 +24,7 @@
   function currentTheme() {
     const id = document.documentElement?.dataset.appearanceTheme;
     if (id === 'community') return window.PageAgoThemePackage?.current?.(document)?.sounds || null;
-    return themes.has(id) ? id : null;
+    return null;
   }
 
   // The shared package validator has already limited the RIFF chunks, number
@@ -88,62 +85,6 @@
     return buffer;
   }
 
-  // Short mono samples are built once at the device's sample rate. The circuit,
-  // wood and handheld voices use original waveforms, with no external assets.
-  function themedSample(theme, sound) {
-    const key = theme + '/' + sound;
-    if (samples.has(key)) return samples.get(key);
-    const scan = sound === 'scan';
-    const length = sound === 'date' ? .116 : sound === 'apply' ? .108 : sound === 'page' ? .052 : scan ? .032 : .024;
-    const rate = context.sampleRate;
-    const buffer = context.createBuffer(1, Math.ceil(rate * length), rate);
-    const data = buffer.getChannelData(0);
-    const upperPole = 1 - Math.exp(-TAU * 3400 / rate);
-    const lowerPole = 1 - Math.exp(-TAU * 750 / rate);
-    let seed = 0x17d348f1, low = 0, lastNoise = 0;
-    function pulse(t, hz) {
-      // A band-limited pulse, softer than switching a square oscillator.
-      const phase = TAU * t * hz;
-      return Math.sin(phase) + .27 * Math.sin(3 * phase) + .1 * Math.sin(5 * phase);
-    }
-    for (let i = 0; i < data.length; i++) {
-      const t = i / rate, u = t / length;
-      const edge = Math.min(1, t / .001, (length - t) / .003);
-      if (theme === 'cyberpunk') {
-        // A dry contact opens into a descending frequency sweep when spun.
-        const hz = scan ? 1960 : 1120;
-        const phase = TAU * hz * t * (1 - (scan ? .39 : .04) * u);
-        const signal = Math.sin(phase) + .24 * Math.sin(phase * 2.01);
-        data[i] = edge * .103 * Math.exp(-(scan ? 2.6 : 4.6) * u) * signal;
-      } else if (theme === 'jianghu') {
-        seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
-        const white = (seed >>> 0) / 0x80000000 - 1;
-        low += upperPole * (white - low);
-        const friction = low - lastNoise;
-        lastNoise += lowerPole * (low - lastNoise);
-        if (sound === 'date') {
-          // Two soft strokes, like the hand releasing and flattening a scroll.
-          const strokes = Math.exp(-(((u - .24) / .19) ** 2)) + .6 * Math.exp(-(((u - .67) / .15) ** 2));
-          data[i] = edge * .19 * strokes * friction;
-        } else {
-          const body = Math.sin(TAU * (scan ? 660 : 550) * t) + .47 * Math.sin(TAU * 1321 * t);
-          data[i] = edge * (.10 * body * Math.exp(-4.3*u) + .15 * friction * Math.exp(-13*u));
-        }
-      } else {
-        // Short original register tones. Confirmation has a distinct second tap.
-        const second = sound === 'apply' && t >= .05;
-        const elapsed = second ? t - .05 : t;
-        let hz = scan ? 1175 : 880;
-        if (sound === 'page') hz = 740;
-        if (sound === 'apply') hz = second ? 1046 : 698;
-        const attack = Math.min(1, elapsed / .0015);
-        data[i] = edge * attack * .076 * pulse(elapsed, hz) * Math.exp(-elapsed / (sound === 'apply' ? .012 : .008));
-      }
-    }
-    samples.set(key, buffer);
-    return buffer;
-  }
-
   // Call from pointer/key input. Never called by tick(), a timer, or page load.
   function unlock() {
     if (!canPlay()) return Promise.resolve(false);
@@ -194,12 +135,6 @@
         gain.gain.linearRampToValueAtTime(0, now + length);
         source.connect(gain);
         gain.connect(context.destination);
-      } else if (typeof theme === 'string') {
-        const buffer = themedSample(theme, sound);
-        source.buffer = buffer;
-        source.playbackRate.value = major ? .91 : 1;
-        length = buffer.duration / source.playbackRate.value;
-        source.connect(context.destination);
       } else {
         const filter = context.createBiquadFilter(), gain = context.createGain();
         voice.nodes.push(filter, gain);
@@ -245,9 +180,9 @@
     const theme = currentTheme();
     if (!theme || !canPlay()) return false;
     const sound = action === 'preview' ? 'tick' : action;
-    if (sound === 'date' && theme !== 'jianghu') return false;
-    if ((sound === 'page' || sound === 'apply') && theme !== 'pokedex' && !theme.select) return false;
-    if (!['tick','page','apply','date'].includes(sound)) return false;
+    if (sound === 'date') return false;
+    if ((sound === 'page' || sound === 'apply') && !theme.select) return false;
+    if (!['tick','page','apply'].includes(sound)) return false;
     const perform = () => sound === 'tick' ? tick({major}) : play(sound, theme);
     const ticket = ++gesture;
     if (context?.state === 'running') return perform();

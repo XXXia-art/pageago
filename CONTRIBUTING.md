@@ -58,7 +58,7 @@ npm run --prefix tests test:browser                     # 真实 Edge 交互（�
 
 ### 做一套自己的 PageAgo
 
-想换书房、加新场景或接入自己的主题清单：场景代码在 `src/daylight-*.js`、`src/theme-scenes.js`、`src/cyberpunk-rooftop.js`，图片在 `assets/daylight/`。自己的主题清单见 [community/README.md](community/README.md#给-fork-的开发者自己的主题清单)，构建时用 `--theme-registry` 指向它。
+想换默认书房或接入自己的主题清单：默认书房代码在 `src/daylight-*.js`，图片在 `assets/daylight/`。自己的主题清单见 [community/README.md](community/README.md#三给-fork-开发者配置自己的主题源与舞台域)，构建时用 `--theme-registry` 指向它。
 
 再分发 fork 时请注意：`assets/` 中的电影海报、网站图标和品牌徽标属于各自权利人，不在 MIT 许可范围内，详见 [LICENSE](LICENSE)。
 
@@ -76,6 +76,6 @@ npm run --prefix tests test:browser                     # 真实 Edge 交互（�
 
 **Change the code.** Edit files in `src/`, then run `python build.py --in-place --demo-date 2026-12-02` and commit the regenerated `extension/` with your change; CI verifies they match. Load `extension/` as an unpacked extension, or open `output/pageago.html` for the synthetic demo. Tests are listed above; `test:browser` needs Microsoft Edge on Windows.
 
-**Fork your own.** Scene code lives in `src/daylight-*.js` and `src/theme-scenes.js`; keep your own `themes.json` and build with `--theme-registry`. Film posters, favicons and brand logos under `assets/` are not covered by the MIT License — see [LICENSE](LICENSE).
+**Fork your own.** Default study code lives in `src/daylight-*.js`; keep your own `themes.json` and build with `--theme-registry`. Film posters, favicons and brand logos under `assets/` are not covered by the MIT License — see [LICENSE](LICENSE).
 
 Issues and PRs are public: use synthetic data only.

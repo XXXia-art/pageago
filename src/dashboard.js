@@ -401,8 +401,7 @@
         button.onmouseenter=e=>showTagTooltip(e,item.page);button.onmousemove=moveTooltip;button.onmouseleave=()=>$('#tooltip').hidden=true;
         button.onfocus=()=>{
           const rect=button.getBoundingClientRect();
-          const keyboardPlate=document.documentElement.dataset.appearanceTheme==='cyberpunk' && button.matches(':focus-visible');
-          showTagTooltip({clientX:rect.x, clientY:rect.bottom}, item.page, keyboardPlate ? rect : null);
+          showTagTooltip({clientX:rect.x, clientY:rect.bottom}, item.page);
         };
         button.onblur=()=>$('#tooltip').hidden=true;
       }

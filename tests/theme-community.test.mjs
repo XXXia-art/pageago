@@ -14,7 +14,7 @@ const starterManifest = readFileSync(
 
 const RAW = 'https://raw.githubusercontent.com';
 const REGISTRY = RAW + '/XXXia-art/pageago/main/community/themes.json';
-const entry = (over = {}) => ({id: 'stage-starter', name: '星轨天球仪 3D', author: 'PageAgo', ...over});
+const entry = (over = {}) => ({id: 'stage-starter', name: '起步舞台', author: 'PageAgo', ...over});
 
 function load({registry = REGISTRY, fetch: fetchImpl} = {}) {
   const win = {};
@@ -61,7 +61,7 @@ test('listing reads only the registry and keeps the fields the library shows', a
   assert.equal(community.configured(), true);
   const page = await community.list();
   assert.equal(JSON.stringify(page), JSON.stringify({
-    themes: [{id: 'stage-starter', name: '星轨天球仪 3D', author: 'PageAgo'}, {id: 'second', name: '第二个', author: 'B'}],
+    themes: [{id: 'stage-starter', name: '起步舞台', author: 'PageAgo'}, {id: 'second', name: '第二个', author: 'B'}],
     nextCursor: null,
   }));
   assert.equal(s.requests.length, 1);
@@ -100,7 +100,7 @@ test('installing fetches stages/<id>/manifest.json from the registry directory a
   const {community} = load({fetch: s.fetch});
   const theme = await community.get('stage-starter');
   assert.equal(theme.id, 'stage-starter');
-  assert.equal(theme.name, '星轨天球仪 3D');
+  assert.equal(theme.name, '起步舞台');
   assert.equal(theme.stage.path, 'stage-starter/stage.html');
   const expectedManifestUrl = RAW + '/XXXia-art/pageago/main/community/stages/stage-starter/manifest.json';
   assert.deepEqual(s.requests.map(r => r.url), [REGISTRY, expectedManifestUrl]);
