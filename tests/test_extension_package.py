@@ -57,24 +57,38 @@ class DashboardAssets(HTMLParser):
 
 
 class ExtensionPackageTests(unittest.TestCase):
-    def test_community_service_is_scoped_to_one_build_time_origin(self):
-        for origin in ("https://themes.example.org", "http://127.0.0.1:8787"):
-            self.assertEqual(build.parse_theme_service_origin(origin + "/"), origin)
-        for invalid in ("https://*.example.org", "http://example.org", "https://a.example/path",
-                        "https://user:pass@a.example", "https://a.example:99999", "https://a.example; img-src *"):
+    def test_community_registry_is_scoped_to_one_build_time_origin(self):
+        for registry in ("https://raw.githubusercontent.com/XXXia-art/pageago/main/community/themes.json",
+                         "http://127.0.0.1:8787/themes.json", "http://localhost:8787/community/themes.json"):
+            self.assertEqual(build.parse_theme_registry(registry), registry)
+        for invalid in ("https://themes.example.org/themes.json", "https://raw.githubusercontent.com.evil.example/a.json",
+                        "https://raw.githubusercontent.com:444/a/b.json", "http://example.org/themes.json",
+                        "https://raw.githubusercontent.com/a/themes.json?x=1", "https://raw.githubusercontent.com/a/themes.json#x",
+                        "https://user:pass@raw.githubusercontent.com/a.json", "https://raw.githubusercontent.com/a/../b.json",
+                        "https://raw.githubusercontent.com/a/themes.txt", "https://raw.githubusercontent.com/themes.json; img-src *",
+                        "https://raw.githubusercontent.com/", "https://*.githubusercontent.com/a.json"):
             with self.subTest(invalid=invalid), self.assertRaises(argparse.ArgumentTypeError):
-                build.parse_theme_service_origin(invalid)
+                build.parse_theme_registry(invalid)
         with package_workspace() as root:
-            origin = "https://themes.example.org"
-            build.main(root, theme_service_origin=origin)
+            registry = "https://raw.githubusercontent.com/XXXia-art/pageago/main/community/themes.json"
+            origin = "https://raw.githubusercontent.com"
+            build.main(root, theme_registry=registry)
             with zipfile.ZipFile(root / "output/pageago-extension.zip") as archive:
                 manifest = json.loads(archive.read("manifest.json"))
                 self.assertNotIn("host_permissions", manifest)
                 self.assertIn(f"connect-src {origin};", manifest["content_security_policy"]["extension_pages"])
                 html = archive.read("dashboard.html").decode()
-                self.assertIn(f'name="pageago-theme-service" content="{origin}"', html)
+                self.assertIn(f'name="pageago-theme-registry" content="{registry}"', html)
                 self.assertIn(f"connect-src {origin};", html)
                 self.assertLess(html.index('src="theme-package.js"'), html.index('src="theme-library.js"'))
+
+    def test_offline_build_allows_no_network_connections(self):
+        with package_workspace() as root:
+            build.main(root)
+            with zipfile.ZipFile(root / "output/pageago-extension.zip") as archive:
+                manifest = json.loads(archive.read("manifest.json"))
+                self.assertIn("connect-src 'none';", manifest["content_security_policy"]["extension_pages"])
+                self.assertIn('name="pageago-theme-registry" content=""', archive.read("dashboard.html").decode())
 
     def test_cli_requires_explicit_destination_before_writing(self):
         with package_workspace() as root:

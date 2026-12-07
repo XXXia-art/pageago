@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <meta name="pageago-theme-service" content="">
+  <meta name="pageago-theme-registry" content="">
   <meta name="color-scheme" content="light">
   <title>PageAgo · 浏览器里的时间</title>
   <link rel="icon" type="image/png" href="pageago-32.png">
@@ -93,7 +93,7 @@
   <div class="theme-library-views" role="group" aria-label="主题来源">
     <button type="button" data-view="mine" aria-controls="theme-mine" aria-pressed="true">本机</button>
     <button type="button" data-view="community" aria-controls="theme-community" aria-pressed="false">社区</button>
-    <button type="button" data-view="studio" aria-controls="theme-studio" aria-pressed="false">投稿</button>
+    <button type="button" data-view="studio" aria-controls="theme-studio" aria-pressed="false">导入</button>
   </div>
   <div id="theme-mine">
   <fieldset class="theme-library-cards" aria-label="预览内置主题">
@@ -139,7 +139,7 @@
   <div id="theme-community" hidden>
     <p id="theme-catalog-message" class="theme-library-note" role="status"></p>
     <button type="button" class="theme-text-button" id="theme-catalog-retry" hidden>重试</button>
-    <div id="theme-catalog-list" class="theme-community-list" aria-label="已审核主题"></div>
+    <div id="theme-catalog-list" class="theme-community-list" aria-label="社区主题"></div>
     <button type="button" class="theme-text-button" id="theme-catalog-more" hidden>加载更多</button>
   </div>
   <div id="theme-studio" hidden>
@@ -149,12 +149,7 @@
       <input type="file" id="theme-file" accept=".pageago-theme,.zip,.json,application/zip,application/json" hidden>
     </div>
     <p id="theme-file-note" class="theme-library-note">选择 .pageago-theme 作品包即可预览，也支持 ZIP 和旧版 JSON。</p>
-    <p id="theme-service-note" class="theme-library-note" hidden>此版本尚未连接社区，可在本机预览和使用主题。</p>
-    <div id="theme-submission" hidden>
-      <label class="theme-consent"><input type="checkbox" id="theme-consent">我有权公开分享此主题及其素材</label>
-      <button type="button" class="theme-secondary-button" id="theme-submit" disabled>提交审核</button>
-    </div>
-    <p id="theme-submission-result" class="theme-library-note" role="status" hidden></p>
+    <p class="theme-library-note">想让主题出现在社区？把主题包放进自己的 GitHub 仓库，再向项目提交一个 Pull Request，步骤见项目的 CONTRIBUTING。</p>
   </div>
   <footer class="theme-library-footer">
     <button type="button" id="theme-remove" class="theme-text-button" hidden>从本机移除</button>

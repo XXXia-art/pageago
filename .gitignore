@@ -43,6 +43,5 @@ History-shm
 
 # Dependencies and unrelated, unpublished experiments stay on this computer.
 node_modules/
-.wrangler/
 /prototypes/seu-pixel-campus/
 /tests/seu_campus_test.mjs

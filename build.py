@@ -95,26 +95,34 @@ def parse_demo_date(value):
         raise argparse.ArgumentTypeError("demo date must be YYYY-MM-DD, on or after 0001-01-08") from None
 
 
-def parse_theme_service_origin(value):
-    """Accept a single origin for both the public catalog and submissions."""
-    if not re.fullmatch(r"https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?/?", value):
-        raise argparse.ArgumentTypeError("theme service must be a single HTTPS origin")
+def parse_theme_registry(value):
+    """Accept the URL of the community registry: a .json file on GitHub's raw host, or on loopback for local testing."""
+    if not re.fullmatch(r"https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?/[A-Za-z0-9._~/-]+\.json", value):
+        raise argparse.ArgumentTypeError("theme registry must be a plain URL ending in .json")
     parsed = urlsplit(value)
     try:
         port = parsed.port
     except ValueError as error:
-        raise argparse.ArgumentTypeError("invalid theme service port") from error
+        raise argparse.ArgumentTypeError("invalid theme registry port") from error
     hostname = parsed.hostname
-    if (not hostname or any(not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", part)
-                            for part in hostname.split(".")) or port == 0):
-        raise argparse.ArgumentTypeError("invalid theme service hostname or port")
-    if parsed.scheme == "http" and hostname not in {"127.0.0.1", "localhost"}:
-        raise argparse.ArgumentTypeError("HTTP is only available for local development")
-    return f"{parsed.scheme}://{hostname}" + (f":{port}" if port else "")
+    if parsed.scheme == "https":
+        if hostname != "raw.githubusercontent.com" or port is not None:
+            raise argparse.ArgumentTypeError("HTTPS registries must be on raw.githubusercontent.com")
+    elif hostname not in {"127.0.0.1", "localhost"} or port == 0:
+        raise argparse.ArgumentTypeError("HTTP is only available on loopback, for local development")
+    if any(part in {"", ".", ".."} for part in parsed.path.split("/")[1:]):
+        raise argparse.ArgumentTypeError("invalid theme registry path")
+    return value
 
 
-def main(destination_root=ROOT, demo_date=None, theme_service_origin=None):
-    origin = parse_theme_service_origin(theme_service_origin) if theme_service_origin else ""
+def registry_origin(url):
+    parsed = urlsplit(url)
+    return f"{parsed.scheme}://{parsed.hostname}" + (f":{parsed.port}" if parsed.port else "")
+
+
+def main(destination_root=ROOT, demo_date=None, theme_registry=None):
+    registry = parse_theme_registry(theme_registry) if theme_registry else ""
+    origin = registry_origin(registry) if registry else ""
     icons=json.loads((HERE / "assets/site_icons.json").read_text(encoding="utf-8"))["icons"]
     icons={h:{"name":item["name"],"data_url":item["data_url"]} for h,item in icons.items() if item.get("data_url")}
     icons.update(json.loads((HERE / "assets/extra-icons.json").read_text(encoding="utf-8")))
@@ -169,7 +177,7 @@ def main(destination_root=ROOT, demo_date=None, theme_service_origin=None):
     template=(SRC / "index.template.html").read_text(encoding="utf-8")
     starter = (ROOT / "community/examples/starter/starter.pageago-theme").read_bytes()
     template = template.replace("<!-- THEME ARCHIVE EXAMPLE -->", "data:application/zip;base64," + base64.b64encode(starter).decode("ascii"))
-    template = template.replace("<!-- THEME SERVICE -->", f'<meta name="pageago-theme-service" content="{origin}">')
+    template = template.replace("<!-- THEME REGISTRY -->", f'<meta name="pageago-theme-registry" content="{registry}">')
     csp="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
     connection = "connect-src " + (origin or "'none'")
     csp = csp.replace("connect-src 'none'", connection)
@@ -218,10 +226,10 @@ def parse_args(argv=None):
     destination.add_argument("--output-dir", type=Path, help="output root; writes output/ and extension/ beneath it")
     destination.add_argument("--in-place", action="store_const", const=ROOT, dest="output_dir", help="explicitly overwrite generated files in the repository; back up existing edits first")
     parser.add_argument("--demo-date", type=parse_demo_date, help="fixed reference date (YYYY-MM-DD); generate the previous seven days in UTC")
-    parser.add_argument("--theme-service-origin", type=parse_theme_service_origin, help="community catalog HTTPS origin (HTTP loopback for development); omitted for offline builds")
+    parser.add_argument("--theme-registry", type=parse_theme_registry, help="URL of the community registry (themes.json on raw.githubusercontent.com); omitted for offline builds")
     return parser.parse_args(argv)
 
 
 if __name__ == "__main__":
     args = parse_args()
-    main(destination_root=args.output_dir.resolve(), demo_date=args.demo_date, theme_service_origin=args.theme_service_origin)
+    main(destination_root=args.output_dir.resolve(), demo_date=args.demo_date, theme_registry=args.theme_registry)

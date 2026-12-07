@@ -304,15 +304,12 @@
 }
 .theme-community-item strong { font-size: 14px; font-weight: 550; }
 .theme-community-item small, .theme-community-item > span:last-child { font-size: 12px; opacity: .78; }
-.theme-import-row, #theme-submission { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 13px; }
-#theme-submission { margin-top: 12px; }
+.theme-import-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 13px; }
 .theme-secondary-button, .theme-text-button { font-size: 13px; line-height: 1.5; }
 .theme-secondary-button { border: 1px solid var(--line); border-radius: 7px; padding: 4px 11px; font-weight: 550; }
 .theme-text-button { padding: 4px 0; text-underline-offset: 3px; }
 .theme-text-button:is(:hover, :focus-visible) { text-decoration: underline; }
-.theme-library-note, .theme-consent { margin: 7px 0 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
-.theme-consent { display: inline-flex; align-items: center; gap: 5px; margin: 0; }
-.theme-consent input { margin: 0; }
+.theme-library-note { margin: 7px 0 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 #theme-remove { margin-inline-end: auto; }
 #theme-library-status { overflow-wrap: anywhere; }
 

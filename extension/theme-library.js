@@ -23,7 +23,7 @@
   let paintedKey, paintedPackage, lastStored;
   let view = 'mine';
   let download, listing, listCursor = null, fileSequence = 0;
-  let draft = null, sending = false;
+  let draft = null;
   const catalog = new Map();
 
   function message(node, value = '') {
@@ -92,7 +92,7 @@
         for (const [key, value] of data.installed) {
           try {
             const theme = packages.validate(value);
-            if (key === localKey(theme) || /^community:[0-9a-f-]{36}$/i.test(key)) next.set(key, theme);
+            if (key === localKey(theme) || /^community:[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)) next.set(key, theme);
           } catch { /* Ignore damaged individual installations. */ }
         }
       }
@@ -175,7 +175,7 @@
 
   async function previewFromCatalog(item) {
     const key = galleryKey(item.id);
-    // Approved releases have immutable server IDs.
+    // An installed copy stays as installed; a theme that is only previewed is fetched again each time.
     const cached = installed.get(key);
     if (cached) return select(key, cached);
     cancelDownload();
@@ -202,7 +202,7 @@
     byId('theme-catalog-more').hidden = true;
     if (!append) { listCursor = null; catalog.clear(); list.replaceChildren(); }
     if (!connected()) {
-      message(note, '此版本尚未连接社区，可在「投稿」页选择本地主题。');
+      message(note, '此版本尚未连接社区主题库，可在「导入」页选择本地主题。');
       return;
     }
     message(note, '正在读取已审核主题…');
@@ -216,7 +216,7 @@
       }
       listCursor = page.nextCursor;
       byId('theme-catalog-more').hidden = !listCursor;
-      message(note, catalog.size ? '' : '还没有通过审核的主题。');
+      message(note, catalog.size ? '' : '社区里还没有主题。');
       render();
     } catch (err) {
       if (listing !== request) return;
@@ -226,10 +226,7 @@
   }
 
   function studioControls() {
-    byId('theme-service-note').hidden = connected();
-    byId('theme-submission').hidden = !draft || !connected();
-    byId('theme-submit').disabled = sending || !draft || !byId('theme-consent').checked || !connected();
-    byId('theme-file-open').disabled = sending;
+    byId('theme-file-open').disabled = false;
   }
 
   function showView(next) {
@@ -328,21 +325,18 @@
   }
   byId('theme-catalog-retry').addEventListener('click', () => loadCatalog(Boolean(listCursor)));
   byId('theme-catalog-more').addEventListener('click', () => loadCatalog(true));
-  byId('theme-consent').addEventListener('change', studioControls);
   byId('theme-file-open').addEventListener('click', () => byId('theme-file').click());
   byId('theme-file').addEventListener('change', async event => {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file || sending) return;
+    if (!file) return;
     cancelDownload();
     const sequence = fileSequence;
     draft = null;
     restore();
     render();
-    byId('theme-consent').checked = false;
     studioControls();
     message(status);
-    message(byId('theme-submission-result'));
     try {
       const archive = /\.(?:pageago-theme|zip)$/i.test(file.name || '');
       const limit = archive ? window.PageAgoThemeArchive.MAX_BYTES : packages.MAX_BYTES;
@@ -357,26 +351,6 @@
       studioControls();
     } catch (err) {
       if (fileSequence === sequence) message(byId('theme-file-note'), err.message || '文件格式错误。');
-    }
-  });
-  byId('theme-submit').addEventListener('click', async () => {
-    if (sending || !draft || !byId('theme-consent').checked || !connected()) return;
-    sending = true;
-    const theme = draft;
-    studioControls();
-    const result = byId('theme-submission-result');
-    message(result, '正在提交…');
-    try {
-      await service.submit(theme);
-      draft = null;
-      byId('theme-consent').checked = false;
-      message(byId('theme-file-note'), fileHint);
-      message(result, '「' + theme.name + '」已提交，审核通过后会出现在社区。');
-    } catch (err) {
-      message(result, err.message || '提交失败，请重试。');
-    } finally {
-      sending = false;
-      studioControls();
     }
   });
   byId('theme-export').addEventListener('click', () => {

@@ -36,7 +36,7 @@ function fixture(t, saved = {}, community = null) {
 
 const example = {schemaVersion: 1, id: 'tidal-paper', author: 'Test artist', name: '潮汐',
   version: '1.0.0', palette: {paper: '#eaf1ec', ink: '#203934', accent: '#41695c'}, shape: 'soft', font: 'serif'};
-const releaseId = '0e66be20-8dbe-4d5d-bc24-a1920e7addc1';
+const releaseId = 'tidal-paper-community';
 const gallery = theme => ({configured: () => true,
   list: async () => ({themes: [{...theme, id: releaseId}], nextCursor: null}),
   get: async () => structuredClone(theme)});
@@ -106,22 +106,17 @@ test('an interrupted fetch cannot replace a later choice or save anything', asyn
   assert.equal(page.localStorage.length, 0);
 });
 
-test('upload requires a separate consent gesture and confirmed POST; choosing a file only previews it', async t => {
-  const uploaded = [];
-  const service = {...gallery(example), submit: async theme => { uploaded.push(JSON.parse(JSON.stringify(theme))); }};
+test('choosing a file only previews it: nothing is sent and nothing is saved until the user installs', async t => {
+  const calls = [];
+  const service = {...gallery(example), submit: async theme => { calls.push(theme); }};
   const page = fixture(t, {}, service);
   page.open();
   view(page, 'studio');
   await chooseFile(page, example);
   assert.equal(page.theme(), 'community');
   assert.equal(page.localStorage.length, 0);
-  assert.equal(page.document.getElementById('theme-submit').disabled, true);
-  assert.deepEqual(uploaded, []);
-  page.click('#theme-consent');
-  page.click('#theme-submit');
-  await settle();
-  assert.deepEqual(uploaded, [example]);
-  assert.equal(page.document.getElementById('theme-submission-result').textContent.includes('审核通过后'), true);
+  assert.equal(page.document.getElementById('theme-submit'), null, 'the extension no longer submits themes');
+  assert.deepEqual(calls, []);
   page.close();
   assert.equal(page.theme(), 'paper');
   assert.equal(page.localStorage.length, 0);
@@ -133,33 +128,10 @@ test('local-file preview and install work without a service, unknown fields fail
   view(page, 'studio');
   await chooseFile(page, {...example, extraField: 'unused'});
   assert.equal(page.theme(), 'paper');
-  assert.equal(page.document.getElementById('theme-submit').disabled, true);
   await chooseFile(page, example);
   assert.equal(page.theme(), 'community');
-  assert.equal(page.document.getElementById('theme-submission').hidden, true);
   page.apply();
   assert.equal(fixture(t, {...page.localStorage}).theme(), 'community');
-});
-
-test('a rejected submission keeps the preview and permits an intentional retry', async t => {
-  let attempts = 0;
-  const page = fixture(t, {}, {...gallery(example), submit: async () => {
-    attempts++;
-    if (attempts === 1) throw new Error('投稿暂时失败');
-  }});
-  page.open();
-  view(page, 'studio');
-  await chooseFile(page, example);
-  page.click('#theme-consent');
-  page.click('#theme-submit');
-  await settle();
-  assert.equal(page.document.getElementById('theme-submission-result').textContent, '投稿暂时失败');
-  assert.equal(page.document.getElementById('theme-submit').disabled, false);
-  assert.equal(page.theme(), 'community');
-  page.click('#theme-submit');
-  await settle();
-  assert.equal(attempts, 2);
-  assert.equal(page.localStorage.length, 0);
 });
 
 test('damaged stored packages are ignored; a failing installation preserves the prior choice', async t => {
