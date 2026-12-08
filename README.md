@@ -44,7 +44,7 @@
   <img src="docs/media/pageago-study-noon.jpg" width="49%" alt="12:00 正午：阳光照在钢琴前的地板上">&nbsp;<img src="docs/media/pageago-study-night.jpg" width="49%" alt="23:00 深夜：拉上纱帘，窗外夜景与书桌台灯亮起">
 </p>
 
-PageAgo 默认仅内置一套纯粹的**暖纸主题**与随时刻实时变换光影的书房（[绘制原理与素材说明](assets/daylight/SHANGHAI.md)）。所有的个性化外观与创意场景均交由**「特权宿主 + 无特权沙盒画布」**社区架构按需承载：
+PageAgo 默认仅内置一套纯粹的**暖纸主题**与随时刻实时变换光影的书房。所有的个性化外观与创意场景均交由 **特权宿主 + 无特权沙盒画布** 社区架构按需承载：
 
 - **技术栈不设上限**：在 `manifest.json` 中可重塑全局配色、字体与任意折线/环形时间轴；在 `stage.html` 中可自由使用静态插画、动态 SVG、Canvas 2D、GLSL 着色器或 **Three.js 3D 场景**。
 - **物理级隐私隔离**：舞台在无 `allow-same-origin` 的空域沙盒中运行，且 CI 强制校验 `connect-src 'none'` 断网策略；主页面仅通过 `postMessage` 单向推送脱敏的「时刻」与「0–4 级活跃度」数字，绝不传递任何网址或标题。

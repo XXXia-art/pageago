@@ -37,8 +37,8 @@ Third-party marks and artwork inside the bundled scenes and icon sets
 (assets/daylight/, assets/site_icons.json, assets/extra-icons.json) include
 film posters, website favicons and brand logos. They belong to their
 respective owners, are included only to identify those works and websites,
-and are NOT licensed to you under the MIT License. Sources are listed in
-assets/daylight/SHANGHAI.md and assets/site-icon-sources.md. If you
-redistribute a fork, replace them or obtain permission yourself.
+and are NOT licensed to you under the MIT License. Sources for site icons are
+listed in assets/site-icon-sources.md. If you redistribute a fork, replace
+third-party marks or obtain permission yourself.
 
 Community themes keep the license chosen by their authors.

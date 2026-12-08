@@ -44,7 +44,7 @@
   <img src="docs/media/pageago-study-noon.jpg" width="49%" alt="12:00 noon: sunlight reaches the floor beneath the piano">&nbsp;<img src="docs/media/pageago-study-night.jpg" width="49%" alt="23:00 night: city lights show through the curtains and the desk lamp is on">
 </p>
 
-Out of the box, PageAgo ships solely with its **warm-paper default theme** and a study whose daylight, curtains and desk lamp respond continuously to the selected minute ([artwork & lighting notes](assets/daylight/SHANGHAI.md)). Custom appearances and interactive worlds live entirely in the on-demand **privileged-host + unprivileged-sandbox** community system:
+Out of the box, PageAgo ships solely with its **warm-paper default theme** and a study whose daylight, curtains and desk lamp respond continuously to the selected minute. Custom appearances and interactive worlds live entirely in the on-demand **privileged-host + unprivileged-sandbox** community system:
 
 - **No creative ceiling**: Define palettes, typography and multi-point polyline or orbital-loop timelines in `manifest.json`, and build anything from layered illustrations to Canvas 2D, GLSL shaders or interactive **Three.js 3D worlds** in `stage.html`.
 - **Process-isolated privacy**: Stages run inside an opaque-origin `sandbox="allow-scripts"` frame (no `allow-same-origin`) with CI-enforced `connect-src 'none'`. The host posts only anonymized time-of-day and coarse 0–4 activity-tier numbers via `postMessage` — never URLs or titles.
